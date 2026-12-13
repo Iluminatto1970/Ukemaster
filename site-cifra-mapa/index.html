@@ -161,12 +161,18 @@ input[type=range]{accent-color:#F26419}
 </nav>
 <main>
 <div id="view"></div>
-<div class="adbox" id="adhome"><div class="adlabel">Publicidade</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7409769323856107" data-ad-slot="7294871315" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
+<div class="adbox" id="adhome" hidden><div class="adlabel">Publicidade</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7409769323856107" data-ad-slot="7294871315" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
 <section class="card"><h2>Trilhas pra quem está começando</h2><ol>
 <li><b>Fácil — Primeiros acordes:</b> conhece o ukulele → F e C → De Tanto Amor (fácil)</li>
 <li><b>Médio — Trocas e ritmo:</b> músicas de 4–6 acordes sem parar a mão direita</li>
 <li><b>Elaborado — Harmonia completa:</b> acordes com cor (7, maj7, diminutos) e pontes</li></ol>
 <p class="cue">Mapa de acordes próprio, com trechos curtos de referência. Letra completa só em fonte licenciada — link na música.</p></section>
+<section class="card"><h2>Aprender ukulele no UkeMaster Pro</h2>
+<p>O UkeMaster Pro é um portal gratuito de estudo de ukulele criado por Iluminatto Moraes. Em vez de jogar uma cifra única e difícil na tua frente, cada música é organizada como uma <b>cifra-mapa</b>: a estrutura da canção (intro, verso, refrão e ponte), os acordes na ordem em que aparecem, diagramas de posição no braço do instrumento e uma levada sugerida para a mão direita.</p>
+<p>Quem está começando usa a versão <b>Fácil</b>, com poucos acordes e uma batida por compasso. Quando as trocas ficam automáticas, a versão <b>Média</b> mantém a mão direita em movimento, e a <b>Elaborada</b> traz a harmonia completa, com acordes de cor e pontes. É a mesma música acompanhando o teu progresso, sem precisar procurar outra cifra a cada etapa.</p>
+<p>Para estudar com método, segue as <a href="/trilhas">trilhas por nível</a>, consulta o <a href="/dicionario">dicionário de acordes</a> quando aparecer uma posição nova, treina as <a href="/ritmos">levadas de ritmo</a> com o metrônomo e afina o instrumento em G4 C4 E4 A4 antes de cada prática. No <a href="/blog">blog</a> há guias escritos para quem está nos primeiros meses: como ler a cifra-mapa, os primeiros acordes, troca de acordes sem parar, afinação e cuidados com as cordas.</p>
+<p>O portal é mantido por anúncios e pela comunidade de apoiadores, sem paywall. As cifras são mapas de acordes próprios, com trechos curtos de referência; letra completa só em fonte licenciada, indicada em cada música. Se fores titular de direitos e quiseres pedir remoção ou correção, vê a página de <a href="/direitos-autorais.html">direitos autorais</a>.</p></section>
+<noscript><section class="card"><h2>Cifras de ukulele em três níveis</h2><p>Catálogo com centenas de músicas em versões Fácil, Médio e Elaborado, com diagramas de acordes, trilhas de aprendizado, dicionário de acordes, estudo de ritmos, afinador e metrônomo. Ativa o JavaScript para abrir as cifras interativas, ou começa pelo <a href="/blog">blog</a>, pelas <a href="/trilhas">trilhas</a> e pela página <a href="/sobre.html">sobre o portal</a>.</p></section></noscript>
 </main>
 <aside class="side">
 <section class="widget" id="featuredWidget"><h3>⭐ Cifra do dia</h3><div id="featuredBody">Carregando…</div></section>
@@ -195,9 +201,11 @@ function diagram(c){
 }
 let SONGS=[];
 const view=document.getElementById('view');
-let shownCount=60, subTab='todas', levelFilter='all';
+let shownCount=60, subTab='todas', levelFilter='all', songOpen=false;
+function adsEligible(){return songOpen||(activeTab==='musicas'&&SONGS.length>0&&!document.getElementById('adhome').hidden)}
+function setHomeAd(show){document.getElementById('adhome').hidden=!show;if(show)maybeLoadAds();}
 function songCard(s){return `<a class="song" href="/musica/${s.slug}"><b>${s.title}</b><span>${s.artist}</span><br><small>${(s.chords||[]).join(' · ')}</small><br><span class="playbtn">▶ TOCAR</span></a>`}
-function list(filter=''){
+function list(filter=''){songOpen=false;
   let items=SONGS.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(filter.toLowerCase()));
   if(levelFilter!=='all')items=items.filter(s=>(s.chords||[]).length<=(levelFilter==='facil'?4:levelFilter==='medio'?6:99));
   const hero=SONGS.slice(0,5);
@@ -225,9 +233,11 @@ function list(filter=''){
   <div class="filters"><label>Gêneros: <select onchange="levelFilter=this.value;shownCount=60;list(document.getElementById('q').value)">
   <option value="all" ${levelFilter==='all'?'selected':''}>Todos Níveis</option><option value="facil" ${levelFilter==='facil'?'selected':''}>Modo Simplificado</option>
   <option value="medio" ${levelFilter==='medio'?'selected':''}>Modo Médio</option><option value="elaborado" ${levelFilter==='elaborado'?'selected':''}>Modo Avançado</option></select></label></div>`+body;
+  setHomeAd(items.length>0&&subTab!=='listas');
 }
 function openSong(slug){
   const s=SONGS.find(x=>x.slug===slug); if(!s) return;
+  songOpen=true;document.getElementById('adhome').hidden=true;
   const vs=s.versions||[];
   view.innerHTML=`<section class="card"><a class="back" href="/">← voltar ao catálogo</a>
   <h2>${s.title} — ${s.artist}</h2><p>${s.key?('Tom '+s.key+' · '):''}escolhe teu nível:</p>
@@ -238,7 +248,7 @@ function openSong(slug){
   <div class="adbox"><div class="adlabel">Publicidade</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7409769323856107" data-ad-slot="7294871315" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
   ${s.source_url?`<p class="cue">Referência da harmonia: <a href="${s.source_url}" rel="nofollow noopener" target="_blank">fonte</a></p>`:''}
   </section>`;
-  showLevel(slug,0); window.scrollTo(0,0);
+  showLevel(slug,0); window.scrollTo(0,0); maybeLoadAds();
 }
 function showLevel(slug,i){
   const s=SONGS.find(x=>x.slug===slug), v=s.versions[i];
@@ -271,21 +281,20 @@ function toggleFav(slug,btn){let f=JSON.parse(localStorage.getItem('ukm-favs')||
 const NAV=[['musicas','🏠 HOME'],['dashboard','💛 MEUS REPERTÓRIOS'],['dicionario','📖 DICIONÁRIO'],['trilhas','🎓 TRILHAS'],['playlists','🎵 PLAYLISTS'],['ritmos','🎶 ESTUDO DE RITMOS'],['afinador','📻 AFINADOR'],['metronomo','⏱️ METRÔNOMO'],['videos','🎬 VÍDEO AULAS'],['blog','📰 BLOG']];
 let activeTab='musicas';
 function renderNav(){document.getElementById('navitems').innerHTML=NAV.map(([id,label])=>`<button class="item${activeTab===id?' on':''}" onclick="go('${id}')"><span>${label}</span>${id==='musicas'?`<span class="badge">${SONGS.length||'···'}</span>`:id==='playlists'?`<span class="badge">${JSON.parse(localStorage.getItem('ukm-favs')||'[]').length}</span>`:''}</button>`).join('');}
-function go(tab){activeTab=tab;renderNav();document.getElementById('sidenav').classList.remove('open');window.scrollTo(0,0);
+function go(tab){activeTab=tab;songOpen=false;if(tab!=='musicas')document.getElementById('adhome').hidden=true;renderNav();document.getElementById('sidenav').classList.remove('open');window.scrollTo(0,0);
  if(tab==='musicas'){subTab='todas';list(document.getElementById('q').value);return}
  if(tab==='playlists'||tab==='dashboard'){subTab='listas';list();return}
  const V={
- dicionario:()=>{const all=[...new Set(SONGS.flatMap(s=>s.chords||[]))].sort();return `<section class="card"><h2>Dicionário de Acordes</h2><p>Afinação padrão G4 C4 E4 A4. Toca num acorde pra ver as músicas que usam ele.</p><div class="chords">${all.map(c=>`<span onclick="document.getElementById('q').value='';go('musicas')" title="${c}">${diagram(c)}</span>`).join('')}</div></section>`},
- trilhas:()=>{const by=n=>SONGS.filter(s=>(s.chords||[]).length<=n).slice(0,6);const sec=(t,ss)=>`<h3>${t}</h3><div class="grid">${ss.map(songCard).join('')}</div>`;return `<section class="card"><h2>Trilhas de Aprendizado</h2><p>Estuda em ordem, no teu ritmo: cada trilha usa as versões Fácil, Médio e Elaborado das cifras.</p>${sec('Fácil — Primeiros acordes',by(4))}${sec('Médio — Trocas e ritmo',by(6))}${sec('Elaborado — Harmonia completa',SONGS.filter(s=>(s.chords||[]).length>6).slice(0,6))}</section>`},
- ritmos:()=>`<section class="card"><h2>Estudo de Ritmos</h2>${[['Levada básica','↓ ↓ ↓ ↓','Uma batida por compasso. Começa aqui.'],['Levada pop','↓ ↓ ↑ ↑ ↓ ↑','A mais usada: desce, desce, sobe-sobe, desce, sobe.'],['Reggae','— ↓ — ↓','Batida no contratempo, mão relaxada.'],['Valsa','↓ ↓ ↑ ↓ ↑ ↑','Três tempos: forte, fraco, fraco.'],['Dedilhado','4-3-2-1','Uma corda de cada vez, do grave pro agudo.']].map(r=>`<div class="sec"><b>${r[0]}</b><div class="prog">${r[1]}</div><p>${r[2]}</p></div>`).join('')}</section>`,
- afinador:()=>`<section class="card"><h2>Afinador</h2><p>Afinação padrão <b>G4 C4 E4 A4</b>. Toca numa corda pra ouvir a referência, ou usa o microfone.</p><div class="chords">${[['G',392],['C',261.63],['E',329.63],['A',440]].map(n=>`<button class="lv" onclick="tone(${n[1]})">${n[0]}</button>`).join('')}</div><p><button class="toolbtn" onclick="micTuner(this)">🎤 Afinar com microfone</button> <span id="tuneresult"></span></p></section>`,
- metronomo:()=>`<section class="card"><h2>Metrônomo</h2><p><b id="bpmval">80</b> BPM</p><input type="range" min="40" max="200" value="80" style="width:100%" oninput="document.getElementById('bpmval').textContent=this.value;metroBpm=+this.value"><p><button class="toolbtn" id="metrobtn" onclick="toggleMetro(this)">▶ Começar</button></p><p class="cue">Começa devagar (60 BPM) e aumenta aos poucos.</p></section>`,
+ dicionario:()=>{const all=[...new Set(SONGS.flatMap(s=>s.chords||[]))].sort();return `<section class="card"><h2>Dicionário de Acordes</h2><p>Afinação padrão G4 C4 E4 A4. Cada diagrama mostra as quatro cordas (G, C, E, A) e os trastes: ponto laranja é onde o dedo aperta, “o” é corda solta. Começa pelos acordes de um e dois dedos (C, Am, F), depois os de três (G, Dm, Em) e só então as pestanas (Bb, Bm). Toca num acorde pra voltar ao catálogo e procurar músicas com ele.</p><div class="chords">${all.map(c=>`<span onclick="document.getElementById('q').value='';go('musicas')" title="${c}">${diagram(c)}</span>`).join('')}</div></section>`},
+ trilhas:()=>{const by=n=>SONGS.filter(s=>(s.chords||[]).length<=n).slice(0,6);const sec=(t,ss)=>`<h3>${t}</h3><div class="grid">${ss.map(songCard).join('')}</div>`;return `<section class="card"><h2>Trilhas de Aprendizado</h2><p>Estuda em ordem, no teu ritmo: cada trilha usa as versões Fácil, Médio e Elaborado das cifras. Na trilha Fácil, o objetivo é terminar a música inteira sem parar, mesmo devagar. Na Média, a mão direita não para nas trocas. Na Elaborada entram acordes com sétima, diminutos e pontes — a harmonia como ela é gravada. Sobe de trilha quando a atual ficar confortável em três práticas seguidas.</p>${sec('Fácil — Primeiros acordes',by(4))}${sec('Médio — Trocas e ritmo',by(6))}${sec('Elaborado — Harmonia completa',SONGS.filter(s=>(s.chords||[]).length>6).slice(0,6))}</section>`},
+ ritmos:()=>`<section class="card"><h2>Estudo de Ritmos</h2><p>A levada é o desenho da mão direita: ↓ é batida para baixo, ↑ para cima, — é pausa mantendo o movimento. Treina cada levada primeiro com as cordas abafadas, só o ritmo, com o metrônomo a 60 BPM; depois coloca um acorde fácil (C ou Am) e só então leva para a música. Ritmo firme com acorde simples soa melhor que acorde difícil fora do tempo.</p>${[['Levada básica','↓ ↓ ↓ ↓','Uma batida por compasso. Começa aqui.'],['Levada pop','↓ ↓ ↑ ↑ ↓ ↑','A mais usada: desce, desce, sobe-sobe, desce, sobe.'],['Reggae','— ↓ — ↓','Batida no contratempo, mão relaxada.'],['Valsa','↓ ↓ ↑ ↓ ↑ ↑','Três tempos: forte, fraco, fraco.'],['Dedilhado','4-3-2-1','Uma corda de cada vez, do grave pro agudo.']].map(r=>`<div class="sec"><b>${r[0]}</b><div class="prog">${r[1]}</div><p>${r[2]}</p></div>`).join('')}</section>`,
+ afinador:()=>`<section class="card"><h2>Afinador</h2><p>Afinação padrão <b>G4 C4 E4 A4</b> — de cima para baixo, com o ukulele na posição de tocar: Sol, Dó, Mi, Lá. Toca numa corda pra ouvir a referência, ou usa o microfone. Afina sempre subindo até a nota: se passar, afrouxa abaixo e sobe de novo. Cordas novas desafinam nos primeiros dias; é normal, afina antes de cada prática.</p><div class="chords">${[['G',392],['C',261.63],['E',329.63],['A',440]].map(n=>`<button class="lv" onclick="tone(${n[1]})">${n[0]}</button>`).join('')}</div><p><button class="toolbtn" onclick="micTuner(this)">🎤 Afinar com microfone</button> <span id="tuneresult"></span></p></section>`,
+ metronomo:()=>`<section class="card"><h2>Metrônomo</h2><p><b id="bpmval">80</b> BPM</p><input type="range" min="40" max="200" value="80" style="width:100%" oninput="document.getElementById('bpmval').textContent=this.value;metroBpm=+this.value"><p><button class="toolbtn" id="metrobtn" onclick="toggleMetro(this)">▶ Começar</button></p><p>Usa o metrônomo para as trocas de acorde e para as levadas: toca a música inteira no andamento em que não erras, e sobe 4 BPM por vez.</p><p class="cue">Começa devagar (60 BPM) e aumenta aos poucos. Se a mão direita para nas trocas, o andamento está rápido demais para hoje.</p></section>`,
  videos:()=>`<section class="card"><h2>Vídeo Aulas</h2><p>Vídeos do canal <a href="https://www.youtube.com/@ukemasterpro" target="_blank" rel="noopener">@ukemasterpro</a> — cifra na tela pra tocar junto. Os mais recentes estão no painel ao lado.</p><div id="videolist">Carregando…</div></section>`,
- blog:()=>`<section class="card"><h2>Blog</h2><h3>Como ler uma cifra-mapa</h3><p>Uma cifra-mapa mostra a estrutura da música — intro, verso, refrão, ponte — com os acordes na ordem em que aparecem. Começa pela versão <b>Fácil</b>: poucos acordes, uma batida por compasso. Quando as trocas ficarem automáticas, sobe pro <b>Médio</b> e depois pro <b>Elaborado</b>, que traz a harmonia completa.</p><p>Treina 5 minutos por dia: afina o ukulele, toca a levada devagar com o metrônomo e só acelera quando a mão direita não parar mais nas trocas.</p></section>`
+ blog:()=>`<section class="card"><h2>Blog — guias de ukulele</h2><p>Guias escritos pela equipe do UkeMaster Pro para quem está aprendendo: leitura de cifra, primeiros acordes, ritmo, afinação e rotina de estudo.</p>${[['como-ler-uma-cifra-mapa','Como ler uma cifra-mapa','Estrutura, seções e os três níveis explicados sem jargão.'],['primeiros-acordes-ukulele','Os primeiros acordes do ukulele','C, F, G, Am e o caminho para a primeira música completa.'],['troca-de-acordes-sem-parar','Trocar de acorde sem parar a mão direita','O exercício que destrava quem trava em cada troca.'],['afinacao-ukulele-gcea','Afinação GCEA: o que é e como afinar','A afinação padrão, corda por corda, e os erros mais comuns.'],['ritmo-e-levadas-para-iniciantes','Ritmo e levadas para iniciantes','Da batida simples à levada pop, com metrônomo.'],['rotina-de-estudo-15-minutos','Rotina de estudo de 15 minutos por dia','Um plano simples e repetível para evoluir toda semana.']].map(a=>`<div class="sec"><b><a href="/blog/${a[0]}.html">${a[1]}</a></b><p>${a[2]}</p></div>`).join('')}</section>`
  };
  view.innerHTML=(V[tab]||V.blog)();
  if(tab==='videos')fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{document.getElementById('videolist').innerHTML=(d.videos||[]).map(v=>`<p><a href="${v.url}" target="_blank" rel="noopener">▶ ${v.title}</a></p>`).join('')||'Sem vídeos agora.'}).catch(()=>{});
- pushAds();
 }
 let AC;function tone(f){AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.6);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+1.6);}
 async function micTuner(btn){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});AC=AC||new(window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaStreamSource(st),an=AC.createAnalyser();an.fftSize=2048;src.connect(an);btn.textContent='🎤 Ouvindo… toca uma corda';const buf=new Float32Array(an.fftSize);const notes=[['G4',392],['C4',261.63],['E4',329.63],['A4',440]];
@@ -303,13 +312,14 @@ document.getElementById('tipBody').textContent=TIPS[new Date().getDate()%TIPS.le
 function showCookieBar(){document.getElementById('cookiebar').hidden=false}
 function setConsent(granted){try{localStorage.setItem('ukm-consent',granted?'granted':'denied')}catch(e){}
  gtag('consent','update',{'ad_storage':granted?'granted':'denied','ad_user_data':granted?'granted':'denied','ad_personalization':granted?'granted':'denied','analytics_storage':granted?'granted':'denied'});
- document.getElementById('cookiebar').hidden=true;if(granted)loadAds();}
+ document.getElementById('cookiebar').hidden=true;if(granted)maybeLoadAds();}
 let adsLoaded=false;
-function loadAds(){if(adsLoaded){pushAds();return}adsLoaded=true;const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7409769323856107';s.crossOrigin='anonymous';s.onload=pushAds;document.head.appendChild(s);}
-function pushAds(){if(!adsLoaded)return;document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>{try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});}
-try{const c=localStorage.getItem('ukm-consent');if(c==='granted')loadAds();else if(!c)showCookieBar();}catch(e){showCookieBar()}
+function maybeLoadAds(){try{if(localStorage.getItem('ukm-consent')!=='granted')return}catch(e){return}if(!adsEligible())return;loadAds();}
+function loadAds(){if(!adsEligible())return;if(adsLoaded){pushAds();return}adsLoaded=true;const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7409769323856107';s.crossOrigin='anonymous';s.onload=pushAds;document.head.appendChild(s);}
+function pushAds(){if(!adsLoaded||!adsEligible())return;document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(el=>{if(el.closest('[hidden]'))return;try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});}
+try{const c=localStorage.getItem('ukm-consent');if(!c)showCookieBar();}catch(e){showCookieBar()}
 renderNav();
 
-fetch('/catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;const m=location.pathname.match(/^\/musica\/([a-z0-9-]+)/);if(m&&SONGS.some(s=>s.slug===m[1]))openSong(m[1]);else{const tabMap={'/trilhas':'trilhas','/dicionario':'dicionario','/afinador':'afinador','/ritmos':'ritmos','/metronomo':'metronomo','/videos':'videos','/blog':'blog','/dashboard':'dashboard','/playlists':'playlists'};if(tabMap[location.pathname])go(tabMap[location.pathname]);else list();}renderNav();const f=SONGS[new Date().getDate()%SONGS.length];if(f)document.getElementById('featuredBody').innerHTML=`<a href="/musica/${f.slug}"><b>${f.title}</b></a><br>${f.artist}<br><small>Tom ${f.key||'C'}</small><br><a class="playbtn" href="/musica/${f.slug}">▶ TOCAR</a>`;pushAds();})
+fetch('/catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;const m=location.pathname.match(/^\/musica\/([a-z0-9-]+)/);if(m&&SONGS.some(s=>s.slug===m[1]))openSong(m[1]);else{const tabMap={'/trilhas':'trilhas','/dicionario':'dicionario','/afinador':'afinador','/ritmos':'ritmos','/metronomo':'metronomo','/videos':'videos','/blog':'blog','/dashboard':'dashboard','/playlists':'playlists'};if(tabMap[location.pathname])go(tabMap[location.pathname]);else list();}renderNav();maybeLoadAds();const f=SONGS[new Date().getDate()%SONGS.length];if(f)document.getElementById('featuredBody').innerHTML=`<a href="/musica/${f.slug}"><b>${f.title}</b></a><br>${f.artist}<br><small>Tom ${f.key||'C'}</small><br><a class="playbtn" href="/musica/${f.slug}">▶ TOCAR</a>`;maybeLoadAds();})
  .catch(()=>{view.innerHTML='<p>Catálogo carregando…</p>';});
 </script></body></html>
