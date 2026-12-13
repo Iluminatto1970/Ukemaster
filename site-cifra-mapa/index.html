@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UkeMaster Pro — Toca junto, do zero</title><meta name="description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com vídeo pra tocar junto. Sem letra integral.">
+<style>body{font-family:system-ui;margin:0;background:#111;color:#f5f0e8}main{max-width:900px;margin:auto;padding:24px}h1{font-size:42px}.card{background:#1d1a16;border:1px solid #3a332a;border-radius:16px;padding:20px;margin:16px 0}button{font-size:18px;padding:12px 18px;border-radius:999px;border:0;margin:4px;cursor:pointer}.on{background:#f59e0b}.chord{display:inline-block;background:#2a251e;border-radius:10px;padding:8px 12px;margin:4px;font-weight:700}input{width:100%;font-size:18px;padding:14px;border-radius:12px}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}.cue{opacity:.75;font-style:italic}</style></head>
+<body><main><h1>🎸 UkeMaster Pro</h1><p>Toca junto, do zero. Escolhe teu nível: <b>Fácil</b>, <b>Médio</b> ou <b>Elaborado</b>.</p>
+<input id="q" placeholder="Busca uma música ou artista…" aria-label="Buscar">
+<section class="card" id="song"><h2>De Tanto Amor — Roberto Carlos</h2><p>Tom F · balada · vídeo pra tocar junto</p>
+<div id="levels"></div><p id="tip"></p><div id="map"></div>
+<iframe src="https://www.youtube-nocookie.com/embed/yqpJbPkxE4Q" title="De Tanto Amor no ukulele" allowfullscreen></iframe>
+<p class="cue">Mapa de acordes próprio, com trecho curto de referência. Letra completa: fonte licenciada.</p></section>
+<section class="card"><h2>Trilhas</h2><ol><li><b>Fácil — Primeiros acordes:</b> conhece o ukulele → F e C → De Tanto Amor (fácil)</li>
+<li><b>Médio — Trocas e ritmo:</b> De Tanto Amor (médio), sem parar a mão</li>
+<li><b>Elaborado — Harmonia completa:</b> Eb6, D7 e a ponte</li></ol></section>
+</main><script>
+const V={facil:{label:'Fácil — pra começar',tip:'Só 4 acordes. Uma batida por compasso, devagar, junto com o vídeo.',sections:[['Verso','Ah, eu vim aqui…',['F','C']],['Refrão','De tanto amor…',['Bb','F','C','F']]]},
+medio:{label:'Médio — tocando junto',tip:'Levada de balada ↓ ↓ ↑ ↑ ↓ ↑. Troca sem parar a mão direita.',sections:[['Intro','(introdução)',['F','C']],['Verso','Ah, eu vim aqui…',['F','Am','Gm','C']],['Refrão','De tanto amor…',['Bb','F','Gm','C','F']]]},
+elaborado:{label:'Elaborado — harmonia completa',tip:'Eb6 e D7 dão a cor original. Capricha na ponte.',sections:[['Intro','(introdução)',['F','Eb6','C']],['Verso','Ah, eu vim aqui…',['F','Am','Gm','C']],['Refrão','De tanto amor…',['Bb','F','Gm','C','F']],['Ponte','(ponte)',['D7','Gm','E','Am']],['Final','De tanto amor…',['Bb','C','F']]]}};
+function show(k){document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+document.getElementById('tip').textContent=V[k].tip;
+document.getElementById('map').innerHTML=V[k].sections.map(s=>`<h3>${s[0]} <span class="cue">${s[1]}</span></h3>`+s[2].map(c=>`<span class="chord">${c}</span>`).join('')).join('');}
+document.getElementById('levels').innerHTML=Object.keys(V).map(k=>`<button data-k="${k}" onclick="show('${k}')">${V[k].label}</button>`).join('');
+show('facil');
+document.getElementById('q').addEventListener('input',e=>{document.getElementById('song').style.display='de tanto amor roberto carlos'.includes(e.target.value.toLowerCase())||!e.target.value?'':'none'});
+</script></body></html>
