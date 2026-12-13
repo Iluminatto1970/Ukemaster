@@ -1,1 +1,11 @@
-{"framework":null,"buildCommand":"npm run build","installCommand":"echo sem dependencias","outputDirectory":"."}
+{
+  "redirects": [
+    { "source": "/musica/scraped-:rest*", "destination": "/", "permanent": true },
+    { "source": "/musica/:slug*", "destination": "/", "permanent": true },
+    { "source": "/musica", "destination": "/", "permanent": true },
+    { "source": "/trilhas", "destination": "/#trilhas", "permanent": false },
+    { "source": "/dicionario", "destination": "/#acordes", "permanent": false },
+    { "source": "/afinador", "destination": "/", "permanent": false },
+    { "source": "/ritmos", "destination": "/", "permanent": false }
+  ]
+}
