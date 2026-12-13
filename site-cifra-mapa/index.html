@@ -1,23 +1,72 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UkeMaster Pro — Toca junto, do zero</title><meta name="description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com vídeo pra tocar junto. Sem letra integral.">
-<style>body{font-family:system-ui;margin:0;background:#111;color:#f5f0e8}main{max-width:900px;margin:auto;padding:24px}h1{font-size:42px}.card{background:#1d1a16;border:1px solid #3a332a;border-radius:16px;padding:20px;margin:16px 0}button{font-size:18px;padding:12px 18px;border-radius:999px;border:0;margin:4px;cursor:pointer}.on{background:#f59e0b}.chord{display:inline-block;background:#2a251e;border-radius:10px;padding:8px 12px;margin:4px;font-weight:700}input{width:100%;font-size:18px;padding:14px;border-radius:12px}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}.cue{opacity:.75;font-style:italic}</style></head>
-<body><main><h1>🎸 UkeMaster Pro</h1><p>Toca junto, do zero. Escolhe teu nível: <b>Fácil</b>, <b>Médio</b> ou <b>Elaborado</b>.</p>
+<title>UkeMaster Pro — Toca junto, do zero</title><meta name="description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com diagramas e vídeo pra tocar junto.">
+<style>
+body{font-family:system-ui;margin:0;background:#111;color:#f5f0e8}main{max-width:960px;margin:auto;padding:24px}
+h1{font-size:42px;margin:8px 0}.sub{opacity:.85;font-size:18px}
+.card{background:#1d1a16;border:1px solid #3a332a;border-radius:16px;padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.song{background:#241f18;border:1px solid #3a332a;border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:inherit;width:100%}
+.song:hover{border-color:#f59e0b}.song b{font-size:18px;display:block}.song span{opacity:.75}
+button.lv{font-size:18px;padding:12px 18px;border-radius:999px;border:0;margin:4px;cursor:pointer;background:#3a332a;color:#f5f0e8}
+button.lv.on{background:#f59e0b;color:#111;font-weight:700}
+.chords{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chord{background:#2a251e;border-radius:12px;padding:10px;text-align:center;min-width:64px}
+.chord b{display:block;font-size:18px;margin-bottom:4px}
+input{width:100%;font-size:18px;padding:14px;border-radius:12px;box-sizing:border-box}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.sec{margin:10px 0}.sec b{color:#f59e0b}.cue{opacity:.75;font-style:italic}
+a{color:#f59e0b}.back{background:none;border:0;color:#f59e0b;font-size:17px;cursor:pointer;padding:0}
+</style></head><body><main>
+<h1>🎸 UkeMaster Pro</h1><p class="sub">Toca junto, do zero. Cada música em <b>Fácil</b>, <b>Médio</b> e <b>Elaborado</b> — escolhe teu nível e vai.</p>
 <input id="q" placeholder="Busca uma música ou artista…" aria-label="Buscar">
-<section class="card" id="song"><h2>De Tanto Amor — Roberto Carlos</h2><p>Tom F · balada · vídeo pra tocar junto</p>
-<div id="levels"></div><p id="tip"></p><div id="map"></div>
-<iframe src="https://www.youtube-nocookie.com/embed/yqpJbPkxE4Q" title="De Tanto Amor no ukulele" allowfullscreen></iframe>
-<p class="cue">Mapa de acordes próprio, com trecho curto de referência. Letra completa: fonte licenciada.</p></section>
-<section class="card"><h2>Trilhas</h2><ol><li><b>Fácil — Primeiros acordes:</b> conhece o ukulele → F e C → De Tanto Amor (fácil)</li>
-<li><b>Médio — Trocas e ritmo:</b> De Tanto Amor (médio), sem parar a mão</li>
-<li><b>Elaborado — Harmonia completa:</b> Eb6, D7 e a ponte</li></ol></section>
+<div id="view"></div>
+<section class="card"><h2>Trilhas pra quem está começando</h2><ol>
+<li><b>Fácil — Primeiros acordes:</b> conhece o ukulele → F e C → De Tanto Amor (fácil)</li>
+<li><b>Médio — Trocas e ritmo:</b> músicas de 4–6 acordes sem parar a mão direita</li>
+<li><b>Elaborado — Harmonia completa:</b> acordes com cor (7, maj7, diminutos) e pontes</li></ol></section>
+<p class="cue">Mapa de acordes próprio, com trechos curtos de referência. Letra completa só em fonte licenciada — link na música.</p>
 </main><script>
-const V={facil:{label:'Fácil — pra começar',tip:'Só 4 acordes. Uma batida por compasso, devagar, junto com o vídeo.',sections:[['Verso','Ah, eu vim aqui…',['F','C']],['Refrão','De tanto amor…',['Bb','F','C','F']]]},
-medio:{label:'Médio — tocando junto',tip:'Levada de balada ↓ ↓ ↑ ↑ ↓ ↑. Troca sem parar a mão direita.',sections:[['Intro','(introdução)',['F','C']],['Verso','Ah, eu vim aqui…',['F','Am','Gm','C']],['Refrão','De tanto amor…',['Bb','F','Gm','C','F']]]},
-elaborado:{label:'Elaborado — harmonia completa',tip:'Eb6 e D7 dão a cor original. Capricha na ponte.',sections:[['Intro','(introdução)',['F','Eb6','C']],['Verso','Ah, eu vim aqui…',['F','Am','Gm','C']],['Refrão','De tanto amor…',['Bb','F','Gm','C','F']],['Ponte','(ponte)',['D7','Gm','E','Am']],['Final','De tanto amor…',['Bb','C','F']]]}};
-function show(k){document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-document.getElementById('tip').textContent=V[k].tip;
-document.getElementById('map').innerHTML=V[k].sections.map(s=>`<h3>${s[0]} <span class="cue">${s[1]}</span></h3>`+s[2].map(c=>`<span class="chord">${c}</span>`).join('')).join('');}
-document.getElementById('levels').innerHTML=Object.keys(V).map(k=>`<button data-k="${k}" onclick="show('${k}')">${V[k].label}</button>`).join('');
-show('facil');
-document.getElementById('q').addEventListener('input',e=>{document.getElementById('song').style.display='de tanto amor roberto carlos'.includes(e.target.value.toLowerCase())||!e.target.value?'':'none'});
+const FING={C:[0,0,0,3],F:[2,0,1,0],G:[0,2,3,2],Am:[2,0,0,0],Em:[0,4,3,2],Dm:[2,2,1,0],
+A:[2,1,0,0],D:[2,2,2,0],E:[1,4,0,2],Bb:[3,2,1,1],Bm:[4,2,2,2],'F#m':[2,1,2,0],
+'G7':[0,2,1,2],'C7':[0,0,0,1],'A7':[0,1,0,0],'D7':[2,0,2,0],'E7':[1,2,0,2],'B7':[2,3,2,2],
+'Am7':[0,0,0,0],'Em7':[0,2,0,2],'Dm7':[2,2,1,3],'Gm':[0,2,3,1],'Eb6':[0,3,3,3]};
+function diagram(c){
+  const f=FING[c]; if(!f) return `<div class="chord"><b>${c}</b><small>ver dicionário</small></div>`;
+  let dots=''; f.forEach((fr,i)=>{ if(fr>0) dots+=`<circle cx="${12+i*14}" cy="${8+fr*13}" r="5" fill="#f59e0b"/>`;
+    else dots+=`<text x="${12+i*14}" y="8" fill="#f5f0e8" font-size="9" text-anchor="middle">o</text>`;});
+  let lines=''; for(let s=0;s<4;s++) lines+=`<line x1="${12+s*14}" y1="12" x2="${12+s*14}" y2="64" stroke="#8a7f6d"/>`;
+  for(let r=0;r<5;r++) lines+=`<line x1="12" y1="${12+r*13}" x2="54" y2="${12+r*13}" stroke="#8a7f6d"/>`;
+  return `<div class="chord"><b>${c}</b><svg width="66" height="70">${lines}${dots}</svg></div>`;
+}
+let SONGS=[];
+const view=document.getElementById('view');
+function list(filter=''){
+  const items=SONGS.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(filter.toLowerCase()));
+  view.innerHTML=`<p>${items.length} músicas no catálogo</p><div class="grid">`+
+   items.map(s=>`<button class="song" onclick="openSong('${s.slug}')"><b>${s.title}</b><span>${s.artist}</span><br><small>${(s.chords||[]).join(' · ')}</small></button>`).join('')+'</div>';
+}
+function openSong(slug){
+  const s=SONGS.find(x=>x.slug===slug); if(!s) return;
+  const vs=s.versions||[];
+  view.innerHTML=`<section class="card"><button class="back" onclick="list(document.getElementById('q').value)">← voltar ao catálogo</button>
+  <h2>${s.title} — ${s.artist}</h2><p>${s.key?('Tom '+s.key+' · '):''}escolhe teu nível:</p>
+  <div>${vs.map((v,i)=>`<button class="lv${i===0?' on':''}" data-i="${i}" onclick="showLevel('${slug}',${i})">${v.label}</button>`).join('')}</div>
+  <div id="lvl"></div>
+  ${s.youtube?`<iframe src="https://www.youtube-nocookie.com/embed/${s.youtube}" title="${s.title} no ukulele" allowfullscreen></iframe>`:''}
+  ${s.source_url?`<p class="cue">Referência da harmonia: <a href="${s.source_url}" rel="nofollow noopener" target="_blank">fonte</a></p>`:''}
+  </section>`;
+  showLevel(slug,0); window.scrollTo(0,0);
+}
+function showLevel(slug,i){
+  const s=SONGS.find(x=>x.slug===slug), v=s.versions[i];
+  document.querySelectorAll('button.lv').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  const secs=(v.sections&&v.sections.length)?v.sections:(s.sections||[]);
+  document.getElementById('lvl').innerHTML=
+   `<p>${v.tip||''}</p><p><b>Levada:</b> ${v.strumming||'↓ ↓ ↑ ↑ ↓ ↑'}</p>
+    <div class="chords">${(v.chords||[]).map(diagram).join('')}</div>`+
+   secs.map(sec=>`<div class="sec"><b>${sec.name}</b>${sec.cue?` <span class="cue">“${sec.cue}…”</span>`:''}<br>${(sec.chords||[]).join(' → ')}</div>`).join('');
+}
+document.getElementById('q').addEventListener('input',e=>list(e.target.value));
+fetch('catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;list();})
+ .catch(()=>{view.innerHTML='<p>Catálogo carregando…</p>';});
 </script></body></html>
