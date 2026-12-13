@@ -45,6 +45,30 @@ a{color:#0E7C7B;font-weight:700}
 .count{font-weight:800;color:#52647A}
 .levada{background:#FFF8E7;border:1px solid #FBDE93;border-radius:12px;padding:10px 14px;display:inline-block;font-weight:800}
 footer{background:linear-gradient(90deg,#F26419,#E2540F);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:14px 16px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+aside.side{position:sticky;top:84px}
+.yt{background:#1D2D44;border:1px solid #E8EDF1;border-radius:16px;box-shadow:0 1px 3px rgba(29,45,68,.08);overflow:hidden;color:#fff}
+.yt .feat{position:relative;display:block;aspect-ratio:16/9;width:100%;cursor:pointer;background:none;border:0;padding:0}
+.yt .feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yt .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.yt .play span{display:flex;height:44px;width:44px;align-items:center;justify-content:center;border-radius:999px;background:rgba(220,38,38,.9);color:#fff;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.yt .novo{position:absolute;left:8px;top:8px;border-radius:999px;background:#F26419;padding:2px 8px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#fff}
+.yt .body{padding:12px}
+.yt .ttl{font-size:12px;font-weight:800;line-height:1.35;margin:0}
+.yt .meta{margin-top:4px;font-size:10px;font-weight:600;color:#94A3B8}
+.yt .btns{margin-top:10px;display:flex;gap:8px}
+.yt .btns a,.yt .btns button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:800;color:#fff;text-decoration:none;border:0;cursor:pointer}
+.yt .watch{background:#DC2626}.yt .chan{background:rgba(255,255,255,.1)}
+.yt .latest{border-top:1px solid rgba(255,255,255,.1);padding:10px 12px}
+.yt .latest h3{margin:0;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:#94A3B8}
+.yt .row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;cursor:pointer;padding:6px 4px;border-radius:8px;color:#fff}
+.yt .row:hover{background:rgba(255,255,255,.05)}
+.yt .row img{height:44px;width:64px;border-radius:6px;object-fit:cover;background:rgba(255,255,255,.1);flex-shrink:0}
+.yt .row b{display:block;font-size:10px;line-height:1.3}
+.yt .row small{font-size:9px;color:#94A3B8;font-weight:600}
+.yt iframe{margin:0;border-radius:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside.side{position:static;order:-1}}
 @media(max-width:640px){.wordmark{font-size:17px}.tagline{display:none}.hero h1{font-size:26px}.hwrap{gap:10px;padding:10px 14px}}
 </style></head><body>
 <div class="banner">🎸 UkeMaster Pro — teu portal do ukulele, 100% grátis</div>
@@ -53,6 +77,7 @@ footer{background:linear-gradient(90deg,#F26419,#E2540F);color:#fff;text-align:c
 <div class="hsearch"><input id="q" placeholder="Busca uma música ou artista…" aria-label="Buscar"></div>
 </div></header>
 <main>
+<div class="layout"><div>
 <section class="hero"><h1>Toca junto, <span class="amarelo">do zero</span> 🎶</h1>
 <p>Cada música em <b>Fácil</b>, <b>Médio</b> e <b>Elaborado</b> — escolhe teu nível, segue a cifra-mapa com diagramas e vai.</p></section>
 <div id="view"></div>
@@ -61,6 +86,11 @@ footer{background:linear-gradient(90deg,#F26419,#E2540F);color:#fff;text-align:c
 <li><b>Médio — Trocas e ritmo:</b> músicas de 4–6 acordes sem parar a mão direita</li>
 <li><b>Elaborado — Harmonia completa:</b> acordes com cor (7, maj7, diminutos) e pontes</li></ol></section>
 <p class="cue">Mapa de acordes próprio, com trechos curtos de referência. Letra completa só em fonte licenciada — link na música.</p>
+</div>
+<aside class="side"><section class="yt" id="ytwidget" aria-label="Vídeos do canal UkeMaster Pro no YouTube">
+<div id="ytbody"><div class="body"><p class="ttl">Vídeos do canal</p><p class="meta">@ukemasterpro · carregando…</p></div></div>
+</section></aside>
+</div>
 </main>
 <footer>UkeMaster Pro — feito pra quem ama ukulele 💛</footer>
 <script>
@@ -105,6 +135,22 @@ function showLevel(slug,i){
    secs.map(sec=>`<div class="sec"><b>${sec.name}</b>${sec.cue?` <span class="cue">“${sec.cue}…”</span>`:''}<div class="prog">${(sec.chords||[]).join(' → ')}</div></div>`).join('');
 }
 document.getElementById('q').addEventListener('input',e=>list(e.target.value));
+
+const FALLBACK_VIDEOS=[{id:'yqpJbPkxE4Q',title:'De Tanto Amor no Ukulele — Cifra na Tela Pra Tocar Junto | Vem Tocar Comigo',url:'https://www.youtube.com/watch?v=yqpJbPkxE4Q',thumbnail:'https://i.ytimg.com/vi/yqpJbPkxE4Q/hqdefault.jpg',publishedAt:'2026-12-13T18:39:43+00:00'}];
+function relTime(iso){if(!iso)return'';const d=(Date.now()-new Date(iso))/864e5;if(d<1)return'hoje';if(d<2)return'ontem';if(d<30)return'há '+Math.floor(d)+' dias';return new Date(iso).toLocaleDateString('pt-BR');}
+function playVideo(id){document.getElementById('ytfeat').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="Vídeo do canal UkeMaster Pro" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;}
+function renderVideos(videos){
+  const v=videos[0]; if(!v)return;
+  const isNew=Date.now()-new Date(v.publishedAt)<14*864e5;
+  document.getElementById('ytbody').innerHTML=
+   `<div id="ytfeat"><button class="feat" onclick="playVideo('${v.id}')" title="${v.title}"><img src="${v.thumbnail}" alt="${v.title}" loading="lazy"><span class="play"><span>▶</span></span>${isNew?'<span class="novo">Novo</span>':''}</button></div>
+    <div class="body"><p class="ttl">${v.title}</p><p class="meta">▶ @ukemasterpro · ${relTime(v.publishedAt)}</p>
+    <div class="btns"><button class="watch" onclick="playVideo('${v.id}')">▶ Assistir</button><a class="chan" href="https://www.youtube.com/@ukemasterpro" target="_blank" rel="noopener noreferrer">▶ Canal</a></div></div>
+    <div class="latest"><h3>🕐 Últimas publicações</h3>${videos.slice(0,4).map(x=>`<button class="row" onclick="playVideo('${x.id}')" title="${x.title}"><img src="${x.thumbnail}" alt="" loading="lazy"><span><b>${x.title}</b><small>Vídeo · ${relTime(x.publishedAt)}</small></span></button>`).join('')}</div>`;
+}
+renderVideos(FALLBACK_VIDEOS);
+fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{if(d.videos&&d.videos.length)renderVideos(d.videos);}).catch(()=>{});
+
 fetch('catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;list();})
  .catch(()=>{view.innerHTML='<p>Catálogo carregando…</p>';});
 </script></body></html>
