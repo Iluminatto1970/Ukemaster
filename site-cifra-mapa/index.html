@@ -1,48 +1,86 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UkeMaster Pro — Toca junto, do zero</title><meta name="description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com diagramas e vídeo pra tocar junto.">
+<title>UkeMaster Pro — Cifras de Ukulele, Acordes & Trilhas</title><meta name="description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com diagramas, trilhas por nível e vídeo pra tocar junto.">
+<meta name="theme-color" content="#0E7C7B"><link rel="icon" type="image/png" href="https://ukemasterpro.com/logo.png">
 <style>
-body{font-family:system-ui;margin:0;background:#111;color:#f5f0e8}main{max-width:960px;margin:auto;padding:24px}
-h1{font-size:42px;margin:8px 0}.sub{opacity:.85;font-size:18px}
-.card{background:#1d1a16;border:1px solid #3a332a;border-radius:16px;padding:20px;margin:16px 0}
+/* Identidade visual UkeMaster Pro (a mesma de ukemasterpro.com):
+   teal #0E7C7B, laranja #F26419, âmbar #F6AE2D, grafite #1D2D44, fundo #F8F9FA */
+*{box-sizing:border-box}html,body{overflow-x:clip}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;margin:0;background:#F8F9FA;color:#1D2D44}
+.banner{background:linear-gradient(90deg,#F26419,#E2540F);color:#fff;text-align:center;font-size:13px;font-weight:800;padding:8px 16px;letter-spacing:.02em}
+header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #E8EDF1;box-shadow:0 1px 8px rgba(29,45,68,.06)}
+.hwrap{max-width:1100px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;flex-shrink:0;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.logo img{height:44px;width:44px;object-fit:contain;border-radius:12px;background:#fff}
+.wordmark{font-weight:900;font-size:20px;letter-spacing:-.02em;line-height:1;color:#0E7C7B}
+.wordmark .pro{color:#F6AE2D;margin-left:4px}
+.tagline{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#0E7C7B;margin-top:3px}
+.hsearch{flex:1}
+input{width:100%;font-size:16px;padding:12px 16px;border-radius:12px;border:1px solid #D4DCE4;background:#F5F7F9;color:#1D2D44;outline:none}
+input:focus{border-color:#0E7C7B;background:#fff;box-shadow:0 0 0 3px rgba(14,124,123,.15)}
+main{max-width:1100px;margin:auto;padding:24px 20px 48px}
+.hero{background:linear-gradient(90deg,#1D2D44,#0E7C7B);color:#fff;border-radius:20px;padding:28px;margin-bottom:20px}
+.hero h1{font-size:34px;margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;opacity:.92;font-size:17px}
+.hero .amarelo{color:#F6AE2D}
+.card{background:#fff;border:1px solid #E8EDF1;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(29,45,68,.05)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.song{background:#241f18;border:1px solid #3a332a;border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:inherit;width:100%}
-.song:hover{border-color:#f59e0b}.song b{font-size:18px;display:block}.song span{opacity:.75}
-button.lv{font-size:18px;padding:12px 18px;border-radius:999px;border:0;margin:4px;cursor:pointer;background:#3a332a;color:#f5f0e8}
-button.lv.on{background:#f59e0b;color:#111;font-weight:700}
-.chords{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.chord{background:#2a251e;border-radius:12px;padding:10px;text-align:center;min-width:64px}
-.chord b{display:block;font-size:18px;margin-bottom:4px}
-input{width:100%;font-size:18px;padding:14px;border-radius:12px;box-sizing:border-box}
-iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
-.sec{margin:10px 0}.sec b{color:#f59e0b}.cue{opacity:.75;font-style:italic}
-a{color:#f59e0b}.back{background:none;border:0;color:#f59e0b;font-size:17px;cursor:pointer;padding:0}
-</style></head><body><main>
-<h1>🎸 UkeMaster Pro</h1><p class="sub">Toca junto, do zero. Cada música em <b>Fácil</b>, <b>Médio</b> e <b>Elaborado</b> — escolhe teu nível e vai.</p>
-<input id="q" placeholder="Busca uma música ou artista…" aria-label="Buscar">
+.song{background:#fff;border:1px solid #E8EDF1;border-radius:16px;padding:16px;cursor:pointer;text-align:left;color:inherit;width:100%;transition:border-color .15s,box-shadow .15s}
+.song:hover{border-color:#0E7C7B;box-shadow:0 4px 16px rgba(14,124,123,.14)}
+.song b{font-size:17px;display:block;color:#1D2D44}
+.song span{color:#0E7C7B;font-weight:700;font-size:14px}
+.song small{color:#6C7E93}
+button.lv{font-size:16px;font-weight:800;padding:11px 18px;border-radius:12px;border:1px solid #D4DCE4;margin:4px;cursor:pointer;background:#fff;color:#1D2D44}
+button.lv:hover{border-color:#0E7C7B;color:#0E7C7B}
+button.lv.on{background:#F26419;border-color:#F26419;color:#fff;box-shadow:0 4px 12px rgba(242,100,25,.3)}
+.chords{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chord{background:linear-gradient(135deg,rgba(14,124,123,.08),#fff 60%,#FEF4EC);border:1px solid #E8EDF1;border-radius:14px;padding:10px;text-align:center;min-width:70px}
+.chord b{display:block;font-size:18px;margin-bottom:4px;color:#0E7C7B}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin-top:16px}
+.sec{margin:12px 0;background:#F5F7F9;border:1px solid #E8EDF1;border-radius:12px;padding:12px 14px}
+.sec b{color:#0E7C7B;text-transform:uppercase;font-size:13px;letter-spacing:.06em}
+.sec .prog{font-size:18px;font-weight:700;margin-top:4px}
+.cue{color:#6C7E93;font-style:italic}
+a{color:#0E7C7B;font-weight:700}
+.back{background:none;border:0;color:#F26419;font-size:16px;font-weight:800;cursor:pointer;padding:0}
+.count{font-weight:800;color:#52647A}
+.levada{background:#FFF8E7;border:1px solid #FBDE93;border-radius:12px;padding:10px 14px;display:inline-block;font-weight:800}
+footer{background:linear-gradient(90deg,#F26419,#E2540F);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:14px 16px}
+@media(max-width:640px){.wordmark{font-size:17px}.tagline{display:none}.hero h1{font-size:26px}.hwrap{gap:10px;padding:10px 14px}}
+</style></head><body>
+<div class="banner">🎸 UkeMaster Pro — teu portal do ukulele, 100% grátis</div>
+<header><div class="hwrap">
+<button class="logo" onclick="list('');document.getElementById('q').value=''"><img src="https://ukemasterpro.com/logo.png" alt="UkeMaster Pro"><span><span class="wordmark">UKEMASTER<span class="pro">PRO</span></span><div class="tagline">Seu portal do ukulele</div></span></button>
+<div class="hsearch"><input id="q" placeholder="Busca uma música ou artista…" aria-label="Buscar"></div>
+</div></header>
+<main>
+<section class="hero"><h1>Toca junto, <span class="amarelo">do zero</span> 🎶</h1>
+<p>Cada música em <b>Fácil</b>, <b>Médio</b> e <b>Elaborado</b> — escolhe teu nível, segue a cifra-mapa com diagramas e vai.</p></section>
 <div id="view"></div>
 <section class="card"><h2>Trilhas pra quem está começando</h2><ol>
 <li><b>Fácil — Primeiros acordes:</b> conhece o ukulele → F e C → De Tanto Amor (fácil)</li>
 <li><b>Médio — Trocas e ritmo:</b> músicas de 4–6 acordes sem parar a mão direita</li>
 <li><b>Elaborado — Harmonia completa:</b> acordes com cor (7, maj7, diminutos) e pontes</li></ol></section>
 <p class="cue">Mapa de acordes próprio, com trechos curtos de referência. Letra completa só em fonte licenciada — link na música.</p>
-</main><script>
+</main>
+<footer>UkeMaster Pro — feito pra quem ama ukulele 💛</footer>
+<script>
 const FING={C:[0,0,0,3],F:[2,0,1,0],G:[0,2,3,2],Am:[2,0,0,0],Em:[0,4,3,2],Dm:[2,2,1,0],
 A:[2,1,0,0],D:[2,2,2,0],E:[1,4,0,2],Bb:[3,2,1,1],Bm:[4,2,2,2],'F#m':[2,1,2,0],
 'G7':[0,2,1,2],'C7':[0,0,0,1],'A7':[0,1,0,0],'D7':[2,0,2,0],'E7':[1,2,0,2],'B7':[2,3,2,2],
 'Am7':[0,0,0,0],'Em7':[0,2,0,2],'Dm7':[2,2,1,3],'Gm':[0,2,3,1],'Eb6':[0,3,3,3]};
 function diagram(c){
   const f=FING[c]; if(!f) return `<div class="chord"><b>${c}</b><small>ver dicionário</small></div>`;
-  let dots=''; f.forEach((fr,i)=>{ if(fr>0) dots+=`<circle cx="${12+i*14}" cy="${8+fr*13}" r="5" fill="#f59e0b"/>`;
-    else dots+=`<text x="${12+i*14}" y="8" fill="#f5f0e8" font-size="9" text-anchor="middle">o</text>`;});
-  let lines=''; for(let s=0;s<4;s++) lines+=`<line x1="${12+s*14}" y1="12" x2="${12+s*14}" y2="64" stroke="#8a7f6d"/>`;
-  for(let r=0;r<5;r++) lines+=`<line x1="12" y1="${12+r*13}" x2="54" y2="${12+r*13}" stroke="#8a7f6d"/>`;
+  let dots=''; f.forEach((fr,i)=>{ if(fr>0) dots+=`<circle cx="${12+i*14}" cy="${8+fr*13}" r="5" fill="#F26419"/>`;
+    else dots+=`<text x="${12+i*14}" y="8" fill="#1D2D44" font-size="9" text-anchor="middle">o</text>`;});
+  let lines=''; for(let s=0;s<4;s++) lines+=`<line x1="${12+s*14}" y1="12" x2="${12+s*14}" y2="64" stroke="#B1BECC"/>`;
+  for(let r=0;r<5;r++) lines+=`<line x1="12" y1="${12+r*13}" x2="54" y2="${12+r*13}" stroke="#B1BECC"/>`;
   return `<div class="chord"><b>${c}</b><svg width="66" height="70">${lines}${dots}</svg></div>`;
 }
 let SONGS=[];
 const view=document.getElementById('view');
 function list(filter=''){
   const items=SONGS.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(filter.toLowerCase()));
-  view.innerHTML=`<p>${items.length} músicas no catálogo</p><div class="grid">`+
+  view.innerHTML=`<p class="count">${items.length} músicas no catálogo</p><div class="grid">`+
    items.map(s=>`<button class="song" onclick="openSong('${s.slug}')"><b>${s.title}</b><span>${s.artist}</span><br><small>${(s.chords||[]).join(' · ')}</small></button>`).join('')+'</div>';
 }
 function openSong(slug){
@@ -62,9 +100,9 @@ function showLevel(slug,i){
   document.querySelectorAll('button.lv').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
   const secs=(v.sections&&v.sections.length)?v.sections:(s.sections||[]);
   document.getElementById('lvl').innerHTML=
-   `<p>${v.tip||''}</p><p><b>Levada:</b> ${v.strumming||'↓ ↓ ↑ ↑ ↓ ↑'}</p>
+   `<p>${v.tip||''}</p><p class="levada">Levada: ${v.strumming||'↓ ↓ ↑ ↑ ↓ ↑'}</p>
     <div class="chords">${(v.chords||[]).map(diagram).join('')}</div>`+
-   secs.map(sec=>`<div class="sec"><b>${sec.name}</b>${sec.cue?` <span class="cue">“${sec.cue}…”</span>`:''}<br>${(sec.chords||[]).join(' → ')}</div>`).join('');
+   secs.map(sec=>`<div class="sec"><b>${sec.name}</b>${sec.cue?` <span class="cue">“${sec.cue}…”</span>`:''}<div class="prog">${(sec.chords||[]).join(' → ')}</div></div>`).join('');
 }
 document.getElementById('q').addEventListener('input',e=>list(e.target.value));
 fetch('catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;list();})
