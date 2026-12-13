@@ -498,4 +498,9 @@
   <url><loc>https://ukemasterpro.com/musica/-electricity</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ukemasterpro.com/musica/-electricity-ver</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ukemasterpro.com/musica/-ver</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ukemasterpro.com/sobre.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://ukemasterpro.com/contato.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://ukemasterpro.com/privacidade.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://ukemasterpro.com/termos.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://ukemasterpro.com/direitos-autorais.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

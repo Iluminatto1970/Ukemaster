@@ -50,26 +50,6 @@
       "destination": "/",
       "permanent": true,
       "source": "/musica"
-    },
-    {
-      "destination": "/#trilhas",
-      "permanent": false,
-      "source": "/trilhas"
-    },
-    {
-      "destination": "/#acordes",
-      "permanent": false,
-      "source": "/dicionario"
-    },
-    {
-      "destination": "/",
-      "permanent": false,
-      "source": "/afinador"
-    },
-    {
-      "destination": "/",
-      "permanent": false,
-      "source": "/ritmos"
     }
   ],
   "rewrites": [
@@ -80,6 +60,42 @@
     {
       "destination": "/api/musica?slug=:slug",
       "source": "/musica/:slug"
+    },
+    {
+      "source": "/trilhas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dicionario",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/afinador",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ritmos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/metronomo",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/videos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/playlists",
+      "destination": "/index.html"
     }
   ]
 }

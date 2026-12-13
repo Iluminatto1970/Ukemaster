@@ -73,7 +73,12 @@ module.exports = async (req, res) => {
   html = html.replace(
     '</body>',
     `<noscript><main><h1>${esc(s.title)} — ${esc(s.artist)}</h1>` +
-      `<p>Cifra de ukulele${s.key ? ` no tom ${esc(s.key)}` : ''}. Acordes: ${esc(chords)}.</p>${sectionsHtml}</main></noscript></body>`
+      `<p>Cifra de ukulele${s.key ? ` no tom ${esc(s.key)}` : ''}. Acordes: ${esc(chords)}.</p>` +
+      `<p>Mapa de acordes próprio do UkeMaster Pro, em três versões: Fácil (poucos acordes, uma batida por compasso, pra começar), ` +
+      `Médio (tocando junto, sem parar a mão direita) e Elaborado (harmonia completa). Siga a estrutura abaixo — intro, verso, refrão e ponte — ` +
+      `com os diagramas de posição e a levada na página interativa.</p>${sectionsHtml}` +
+      `<p><a href="https://ukemasterpro.com/trilhas">Trilhas de aprendizado</a> · <a href="https://ukemasterpro.com/dicionario">Dicionário de acordes</a> · ` +
+      `<a href="https://ukemasterpro.com/direitos-autorais.html">Direitos autorais e remoção</a></p></main></noscript></body>`
   );
 
   res.statusCode = 200;
