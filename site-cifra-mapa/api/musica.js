@@ -1,0 +1,83 @@
+// Prerender SEO de /musica/<slug>: mesmo shell/visual da home, com
+// title/description/canonical/OG/JSON-LD próprios da música e conteúdo
+// textual (acordes por seção) para crawlers. Sem letra integral.
+const songs = require('./_songs.json');
+const bySlug = new Map(songs.map((s) => [s.slug, s]));
+
+const esc = (t) =>
+  String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+module.exports = async (req, res) => {
+  const slug = String((req.query && req.query.slug) || '');
+  const s = bySlug.get(slug);
+  if (!s) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    return res.end(
+      '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Música não encontrada — UkeMaster Pro</title></head>' +
+        '<body><h1>Música não encontrada</h1><p><a href="https://ukemasterpro.com/">Voltar ao catálogo do UkeMaster Pro</a></p></body></html>'
+    );
+  }
+
+  const url = `https://ukemasterpro.com/musica/${s.slug}`;
+  const title = `${s.title} — ${s.artist} | Cifra de Ukulele Fácil, Médio e Elaborado — UkeMaster Pro`;
+  const chords = (s.chords || []).join(', ');
+  const desc = `Cifra de ${s.title} (${s.artist}) no ukulele${s.key ? `, tom ${s.key}` : ''}: acordes ${chords}, diagramas e versões fácil, médio e elaborado pra tocar junto.`;
+
+  let shell;
+  try {
+    const r = await fetch('https://ukemasterpro.com/', { headers: { 'user-agent': 'ukemaster-prerender' } });
+    shell = await r.text();
+  } catch (e) {
+    shell = '';
+  }
+  if (!shell || !shell.includes('</head>')) {
+    res.statusCode = 302;
+    res.setHeader('Location', '/');
+    return res.end();
+  }
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'MusicRecording',
+    name: s.title,
+    byArtist: { '@type': 'MusicGroup', name: s.artist },
+    url,
+    inLanguage: 'pt-BR',
+    ...(s.youtube ? { video: { '@type': 'VideoObject', name: `${s.title} no ukulele`, embedUrl: `https://www.youtube-nocookie.com/embed/${s.youtube}` } } : {}),
+  };
+
+  const sectionsHtml = (s.sections || [])
+    .map((sec) => `<h2>${esc(sec.name)}</h2><p>${esc((sec.chords || []).join(' → '))}</p>`)
+    .join('');
+
+  let html = shell
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`)
+    .replace(/<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="music.song">')
+    .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(title)}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(desc)}">`);
+
+  if (!html.includes('rel="canonical"')) {
+    html = html.replace('</head>', `<link rel="canonical" href="${url}"></head>`);
+  }
+  html = html.replace(
+    '</head>',
+    `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script></head>`
+  );
+  html = html.replace(
+    '</body>',
+    `<noscript><main><h1>${esc(s.title)} — ${esc(s.artist)}</h1>` +
+      `<p>Cifra de ukulele${s.key ? ` no tom ${esc(s.key)}` : ''}. Acordes: ${esc(chords)}.</p>${sectionsHtml}</main></noscript></body>`
+  );
+
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+  return res.end(html);
+};

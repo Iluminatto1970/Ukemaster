@@ -1,5 +1,17 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UkeMaster Pro — Cifras de Ukulele, Acordes & Trilhas</title><meta name="description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com diagramas, trilhas por nível e vídeo pra tocar junto.">
+<link rel="canonical" href="https://ukemasterpro.com/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="UkeMaster Pro">
+<meta property="og:title" content="UkeMaster Pro — Cifras de Ukulele, Acordes & Trilhas">
+<meta property="og:description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com diagramas, trilhas por nível e vídeo pra tocar junto.">
+<meta property="og:url" content="https://ukemasterpro.com/"><meta property="og:image" content="https://ukemasterpro.com/logo.png">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UkeMaster Pro — Cifras de Ukulele, Acordes & Trilhas">
+<meta name="twitter:description" content="Cifra-mapa de ukulele: fácil, médio e elaborado, com diagramas, trilhas por nível e vídeo pra tocar junto.">
+<meta name="twitter:image" content="https://ukemasterpro.com/logo.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"UkeMaster Pro","url":"https://ukemasterpro.com/","inLanguage":"pt-BR","publisher":{"@id":"https://ukemasterpro.com/#org"}},{"@type":"Organization","@id":"https://ukemasterpro.com/#org","name":"UkeMaster Pro","url":"https://ukemasterpro.com/","logo":"https://ukemasterpro.com/logo.png","sameAs":["https://www.youtube.com/@ukemasterpro"]}]}</script>
 <meta name="theme-color" content="#0E7C7B"><link rel="icon" type="image/png" href="https://ukemasterpro.com/logo.png">
 <style>
 /* Identidade visual UkeMaster Pro (a mesma de ukemasterpro.com):
@@ -24,7 +36,7 @@ main{max-width:1100px;margin:auto;padding:24px 20px 48px}
 .hero .amarelo{color:#F6AE2D}
 .card{background:#fff;border:1px solid #E8EDF1;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(29,45,68,.05)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.song{background:#fff;border:1px solid #E8EDF1;border-radius:16px;padding:16px;cursor:pointer;text-align:left;color:inherit;width:100%;transition:border-color .15s,box-shadow .15s}
+.song{display:block;text-decoration:none;background:#fff;border:1px solid #E8EDF1;border-radius:16px;padding:16px;cursor:pointer;text-align:left;color:inherit;width:100%;transition:border-color .15s,box-shadow .15s}
 .song:hover{border-color:#0E7C7B;box-shadow:0 4px 16px rgba(14,124,123,.14)}
 .song b{font-size:17px;display:block;color:#1D2D44}
 .song span{color:#0E7C7B;font-weight:700;font-size:14px}
@@ -111,12 +123,12 @@ const view=document.getElementById('view');
 function list(filter=''){
   const items=SONGS.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(filter.toLowerCase()));
   view.innerHTML=`<p class="count">${items.length} músicas no catálogo</p><div class="grid">`+
-   items.map(s=>`<button class="song" onclick="openSong('${s.slug}')"><b>${s.title}</b><span>${s.artist}</span><br><small>${(s.chords||[]).join(' · ')}</small></button>`).join('')+'</div>';
+   items.map(s=>`<a class="song" href="/musica/${s.slug}"><b>${s.title}</b><span>${s.artist}</span><br><small>${(s.chords||[]).join(' · ')}</small></a>`).join('')+'</div>';
 }
 function openSong(slug){
   const s=SONGS.find(x=>x.slug===slug); if(!s) return;
   const vs=s.versions||[];
-  view.innerHTML=`<section class="card"><button class="back" onclick="list(document.getElementById('q').value)">← voltar ao catálogo</button>
+  view.innerHTML=`<section class="card"><a class="back" href="/">← voltar ao catálogo</a>
   <h2>${s.title} — ${s.artist}</h2><p>${s.key?('Tom '+s.key+' · '):''}escolhe teu nível:</p>
   <div>${vs.map((v,i)=>`<button class="lv${i===0?' on':''}" data-i="${i}" onclick="showLevel('${slug}',${i})">${v.label}</button>`).join('')}</div>
   <div id="lvl"></div>
@@ -151,6 +163,6 @@ function renderVideos(videos){
 renderVideos(FALLBACK_VIDEOS);
 fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{if(d.videos&&d.videos.length)renderVideos(d.videos);}).catch(()=>{});
 
-fetch('catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;list();})
+fetch('/catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;const m=location.pathname.match(/^\/musica\/([a-z0-9-]+)/);if(m&&SONGS.some(s=>s.slug===m[1]))openSong(m[1]);else list();})
  .catch(()=>{view.innerHTML='<p>Catálogo carregando…</p>';});
 </script></body></html>
