@@ -187,24 +187,29 @@ input[type=range]{accent-color:#F26419}
 <a href="/sobre.html">Sobre</a> · <a href="/contato.html">Contato</a> · <a href="/privacidade.html">Privacidade</a> · <a href="/termos.html">Termos</a> · <a href="/direitos-autorais.html">Direitos autorais</a> · <a href="#" onclick="showCookieBar();return false">Cookies</a></footer>
 <div class="cookiebar" id="cookiebar" hidden><span style="flex:1;min-width:240px">Usamos cookies para manter o portal gratuito com anúncios do Google AdSense. Você aceita cookies de publicidade? <a href="/privacidade.html" style="color:#F6AE2D">Política de Privacidade</a></span><button class="no" onclick="setConsent(false)">Recusar</button><button class="ok" onclick="setConsent(true)">Aceitar</button></div>
 <script>
+// Escape de dados externos (catalogo.json/banco/RSS) antes de innerHTML — anti-XSS armazenado
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const safeUrl=u=>{try{const x=new URL(String(u||''),location.origin);return(x.protocol==='https:'||x.protocol==='http:')?esc(x.href):'#'}catch(e){return'#'}};
+const ytId=id=>/^[A-Za-z0-9_-]{6,20}$/.test(String(id||''))?String(id):'';
 const FING={C:[0,0,0,3],F:[2,0,1,0],G:[0,2,3,2],Am:[2,0,0,0],Em:[0,4,3,2],Dm:[2,2,1,0],
 A:[2,1,0,0],D:[2,2,2,0],E:[1,4,0,2],Bb:[3,2,1,1],Bm:[4,2,2,2],'F#m':[2,1,2,0],
 'G7':[0,2,1,2],'C7':[0,0,0,1],'A7':[0,1,0,0],'D7':[2,0,2,0],'E7':[1,2,0,2],'B7':[2,3,2,2],
 'Am7':[0,0,0,0],'Em7':[0,2,0,2],'Dm7':[2,2,1,3],'Gm':[0,2,3,1],'Eb6':[0,3,3,3]};
 function diagram(c){
-  const f=FING[c]; if(!f) return `<div class="chord"><b>${c}</b><small>ver dicionário</small></div>`;
+  const f=FING[c]; if(!f) return `<div class="chord"><b>${esc(c)}</b><small>ver dicionário</small></div>`;
   let dots=''; f.forEach((fr,i)=>{ if(fr>0) dots+=`<circle cx="${12+i*14}" cy="${8+fr*13}" r="5" fill="#F26419"/>`;
     else dots+=`<text x="${12+i*14}" y="8" fill="#1D2D44" font-size="9" text-anchor="middle">o</text>`;});
   let lines=''; for(let s=0;s<4;s++) lines+=`<line x1="${12+s*14}" y1="12" x2="${12+s*14}" y2="64" stroke="#B1BECC"/>`;
   for(let r=0;r<5;r++) lines+=`<line x1="12" y1="${12+r*13}" x2="54" y2="${12+r*13}" stroke="#B1BECC"/>`;
-  return `<div class="chord"><b>${c}</b><svg width="66" height="70">${lines}${dots}</svg></div>`;
+  return `<div class="chord"><b>${esc(c)}</b><svg width="66" height="70">${lines}${dots}</svg></div>`;
 }
 let SONGS=[];
 const view=document.getElementById('view');
 let shownCount=60, subTab='todas', levelFilter='all', songOpen=false;
 function adsEligible(){return songOpen||(activeTab==='musicas'&&SONGS.length>0&&!document.getElementById('adhome').hidden)}
 function setHomeAd(show){document.getElementById('adhome').hidden=!show;if(show)maybeLoadAds();}
-function songCard(s){return `<a class="song" href="/musica/${s.slug}"><b>${s.title}</b><span>${s.artist}</span><br><small>${(s.chords||[]).join(' · ')}</small><br><span class="playbtn">▶ TOCAR</span></a>`}
+function songCard(s){return `<a class="song" href="/musica/${encodeURIComponent(s.slug||'')}"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span><br><small>${esc((s.chords||[]).join(' · '))}</small><br><span class="playbtn">▶ TOCAR</span></a>`}
+function pickArtist(i){const a=(window._artists||[])[i]||'';document.getElementById('q').value=a;subTab='todas';list(a);}
 function list(filter=''){songOpen=false;
   let items=SONGS.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(filter.toLowerCase()));
   if(levelFilter!=='all')items=items.filter(s=>(s.chords||[]).length<=(levelFilter==='facil'?4:levelFilter==='medio'?6:99));
@@ -212,14 +217,15 @@ function list(filter=''){songOpen=false;
   const artists=[...new Set(SONGS.map(s=>s.artist))].sort();
   let body='';
   if(subTab==='artistas'&&!filter){
-    body='<div class="grid">'+artists.map(a=>{const n=SONGS.filter(s=>s.artist===a).length;return `<button class="song" onclick="document.getElementById('q').value='${a.replace(/'/g,"\\'")}';subTab='todas';list('${a.replace(/'/g,"\\'")}')"><b>${a}</b><span>${n} ${n===1?'música':'músicas'}</span></button>`}).join('')+'</div>';
+    window._artists=artists;
+    body='<div class="grid">'+artists.map((a,i)=>{const n=SONGS.filter(s=>s.artist===a).length;return `<button class="song" onclick="pickArtist(${i})"><b>${esc(a)}</b><span>${n} ${n===1?'música':'músicas'}</span></button>`}).join('')+'</div>';
   }else if(subTab==='listas'&&!filter){
     const favs=JSON.parse(localStorage.getItem('ukm-favs')||'[]');
     const favSongs=SONGS.filter(s=>favs.includes(s.slug));
     body=favSongs.length?'<div class="grid">'+favSongs.map(songCard).join('')+'</div>':'<section class="card"><h2>Minhas listas</h2><p>Ainda vazia. Abre uma cifra e toca em “☆ Guardar no repertório”.</p></section>';
   }else{
     body=(!filter?`<div class="rankcard"><div class="rankhead"><span>⭐ Novidades</span><span style="color:#FCD34D">${SONGS.length} canções</span></div>`+
-      hero.map((s,i)=>`<a class="rankrow" href="/musica/${s.slug}"><span class="n">${i+1}</span><span><b>${s.title}</b><br><small>${s.artist}</small></span><span class="playbtn">▶ TOCAR</span></a>`).join('')+'</div>':'')+
+      hero.map((s,i)=>`<a class="rankrow" href="/musica/${encodeURIComponent(s.slug||'')}"><span class="n">${i+1}</span><span><b>${esc(s.title)}</b><br><small>${esc(s.artist)}</small></span><span class="playbtn">▶ TOCAR</span></a>`).join('')+'</div>':'')+
      `<p class="count">Mostrando ${Math.min(shownCount,items.length)} de ${items.length} canções</p><div class="grid">`+
      items.slice(0,shownCount).map(songCard).join('')+'</div>'+
      (items.length>shownCount?`<p style="text-align:center"><button class="toolbtn" onclick="shownCount+=60;list(document.getElementById('q').value)">Mostrar mais (${items.length-shownCount} restantes)</button></p>`:'');
@@ -235,18 +241,20 @@ function list(filter=''){songOpen=false;
   <option value="medio" ${levelFilter==='medio'?'selected':''}>Modo Médio</option><option value="elaborado" ${levelFilter==='elaborado'?'selected':''}>Modo Avançado</option></select></label></div>`+body;
   setHomeAd(items.length>0&&subTab!=='listas');
 }
+let currentSlug='';
 function openSong(slug){
   const s=SONGS.find(x=>x.slug===slug); if(!s) return;
+  currentSlug=s.slug;
   songOpen=true;document.getElementById('adhome').hidden=true;
   const vs=s.versions||[];
   view.innerHTML=`<section class="card"><a class="back" href="/">← voltar ao catálogo</a>
-  <h2>${s.title} — ${s.artist}</h2><p>${s.key?('Tom '+s.key+' · '):''}escolhe teu nível:</p>
-  <div>${vs.map((v,i)=>`<button class="lv${i===0?' on':''}" data-i="${i}" onclick="showLevel('${slug}',${i})">${v.label}</button>`).join('')}</div>
+  <h2>${esc(s.title)} — ${esc(s.artist)}</h2><p>${s.key?('Tom '+esc(s.key)+' · '):''}escolhe teu nível:</p>
+  <div>${vs.map((v,i)=>`<button class="lv${i===0?' on':''}" data-i="${i}" onclick="showLevel(currentSlug,${i})">${esc(v.label)}</button>`).join('')}</div>
   <div id="lvl"></div>
-  ${s.youtube?`<iframe src="https://www.youtube-nocookie.com/embed/${s.youtube}" title="${s.title} no ukulele" allowfullscreen></iframe>`:''}
-  <p><button class="lv" onclick="toggleFav('${slug}',this)">${JSON.parse(localStorage.getItem('ukm-favs')||'[]').includes(slug)?'★ No repertório':'☆ Guardar no repertório'}</button></p>
+  ${ytId(s.youtube)?`<iframe src="https://www.youtube-nocookie.com/embed/${ytId(s.youtube)}" title="${esc(s.title)} no ukulele" allowfullscreen></iframe>`:''}
+  <p><button class="lv" onclick="toggleFav(currentSlug,this)">${JSON.parse(localStorage.getItem('ukm-favs')||'[]').includes(slug)?'★ No repertório':'☆ Guardar no repertório'}</button></p>
   <div class="adbox"><div class="adlabel">Publicidade</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7409769323856107" data-ad-slot="7294871315" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
-  ${s.source_url?`<p class="cue">Referência da harmonia: <a href="${s.source_url}" rel="nofollow noopener" target="_blank">fonte</a></p>`:''}
+  ${s.source_url?`<p class="cue">Referência da harmonia: <a href="${safeUrl(s.source_url)}" rel="nofollow noopener" target="_blank">fonte</a></p>`:''}
   </section>`;
   showLevel(slug,0); window.scrollTo(0,0); maybeLoadAds();
 }
@@ -255,23 +263,23 @@ function showLevel(slug,i){
   document.querySelectorAll('button.lv').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
   const secs=(v.sections&&v.sections.length)?v.sections:(s.sections||[]);
   document.getElementById('lvl').innerHTML=
-   `<p>${v.tip||''}</p><p class="levada">Levada: ${v.strumming||'↓ ↓ ↑ ↑ ↓ ↑'}</p>
+   `<p>${esc(v.tip||'')}</p><p class="levada">Levada: ${esc(v.strumming||'↓ ↓ ↑ ↑ ↓ ↑')}</p>
     <div class="chords">${(v.chords||[]).map(diagram).join('')}</div>`+
-   secs.map(sec=>`<div class="sec"><b>${sec.name}</b>${sec.cue?` <span class="cue">“${sec.cue}…”</span>`:''}<div class="prog">${(sec.chords||[]).join(' → ')}</div></div>`).join('');
+   secs.map(sec=>`<div class="sec"><b>${esc(sec.name)}</b>${sec.cue?` <span class="cue">“${esc(sec.cue)}…”</span>`:''}<div class="prog">${esc((sec.chords||[]).join(' → '))}</div></div>`).join('');
 }
 document.getElementById('q').addEventListener('input',e=>list(e.target.value));
 
 const FALLBACK_VIDEOS=[{id:'yqpJbPkxE4Q',title:'De Tanto Amor no Ukulele — Cifra na Tela Pra Tocar Junto | Vem Tocar Comigo',url:'https://www.youtube.com/watch?v=yqpJbPkxE4Q',thumbnail:'https://i.ytimg.com/vi/yqpJbPkxE4Q/hqdefault.jpg',publishedAt:'2026-12-13T18:39:43+00:00'}];
 function relTime(iso){if(!iso)return'';const d=(Date.now()-new Date(iso))/864e5;if(d<1)return'hoje';if(d<2)return'ontem';if(d<30)return'há '+Math.floor(d)+' dias';return new Date(iso).toLocaleDateString('pt-BR');}
-function playVideo(id){document.getElementById('ytfeat').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="Vídeo do canal UkeMaster Pro" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;}
+function playVideo(id){const v=ytId(id);if(!v)return;document.getElementById('ytfeat').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1" title="Vídeo do canal UkeMaster Pro" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;}
 function renderVideos(videos){
   const v=videos[0]; if(!v)return;
   const isNew=Date.now()-new Date(v.publishedAt)<14*864e5;
   document.getElementById('ytbody').innerHTML=
-   `<div id="ytfeat"><button class="feat" onclick="playVideo('${v.id}')" title="${v.title}"><img src="${v.thumbnail}" alt="${v.title}" loading="lazy"><span class="play"><span>▶</span></span>${isNew?'<span class="novo">Novo</span>':''}</button></div>
-    <div class="body"><p class="ttl">${v.title}</p><p class="meta">▶ @ukemasterpro · ${relTime(v.publishedAt)}</p>
-    <div class="btns"><button class="watch" onclick="playVideo('${v.id}')">▶ Assistir</button><a class="chan" href="https://www.youtube.com/@ukemasterpro" target="_blank" rel="noopener noreferrer">▶ Canal</a></div></div>
-    <div class="latest"><h3>🕐 Últimas publicações</h3>${videos.slice(0,4).map(x=>`<button class="row" onclick="playVideo('${x.id}')" title="${x.title}"><img src="${x.thumbnail}" alt="" loading="lazy"><span><b>${x.title}</b><small>Vídeo · ${relTime(x.publishedAt)}</small></span></button>`).join('')}</div>`;
+   `<div id="ytfeat"><button class="feat" onclick="playVideo('${ytId(v.id)}')" title="${esc(v.title)}"><img src="${safeUrl(v.thumbnail)}" alt="${esc(v.title)}" loading="lazy"><span class="play"><span>▶</span></span>${isNew?'<span class="novo">Novo</span>':''}</button></div>
+    <div class="body"><p class="ttl">${esc(v.title)}</p><p class="meta">▶ @ukemasterpro · ${relTime(v.publishedAt)}</p>
+    <div class="btns"><button class="watch" onclick="playVideo('${ytId(v.id)}')">▶ Assistir</button><a class="chan" href="https://www.youtube.com/@ukemasterpro" target="_blank" rel="noopener noreferrer">▶ Canal</a></div></div>
+    <div class="latest"><h3>🕐 Últimas publicações</h3>${videos.slice(0,4).map(x=>`<button class="row" onclick="playVideo('${ytId(x.id)}')" title="${esc(x.title)}"><img src="${safeUrl(x.thumbnail)}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>Vídeo · ${relTime(x.publishedAt)}</small></span></button>`).join('')}</div>`;
 }
 renderVideos(FALLBACK_VIDEOS);
 fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{if(d.videos&&d.videos.length)renderVideos(d.videos);}).catch(()=>{});
@@ -285,7 +293,7 @@ function go(tab){activeTab=tab;songOpen=false;if(tab!=='musicas')document.getEle
  if(tab==='musicas'){subTab='todas';list(document.getElementById('q').value);return}
  if(tab==='playlists'||tab==='dashboard'){subTab='listas';list();return}
  const V={
- dicionario:()=>{const all=[...new Set(SONGS.flatMap(s=>s.chords||[]))].sort();return `<section class="card"><h2>Dicionário de Acordes</h2><p>Afinação padrão G4 C4 E4 A4. Cada diagrama mostra as quatro cordas (G, C, E, A) e os trastes: ponto laranja é onde o dedo aperta, “o” é corda solta. Começa pelos acordes de um e dois dedos (C, Am, F), depois os de três (G, Dm, Em) e só então as pestanas (Bb, Bm). Toca num acorde pra voltar ao catálogo e procurar músicas com ele.</p><div class="chords">${all.map(c=>`<span onclick="document.getElementById('q').value='';go('musicas')" title="${c}">${diagram(c)}</span>`).join('')}</div></section>`},
+ dicionario:()=>{const all=[...new Set(SONGS.flatMap(s=>s.chords||[]))].sort();return `<section class="card"><h2>Dicionário de Acordes</h2><p>Afinação padrão G4 C4 E4 A4. Cada diagrama mostra as quatro cordas (G, C, E, A) e os trastes: ponto laranja é onde o dedo aperta, “o” é corda solta. Começa pelos acordes de um e dois dedos (C, Am, F), depois os de três (G, Dm, Em) e só então as pestanas (Bb, Bm). Toca num acorde pra voltar ao catálogo e procurar músicas com ele.</p><div class="chords">${all.map(c=>`<span onclick="document.getElementById('q').value='';go('musicas')" title="${esc(c)}">${diagram(c)}</span>`).join('')}</div></section>`},
  trilhas:()=>{const by=n=>SONGS.filter(s=>(s.chords||[]).length<=n).slice(0,6);const sec=(t,ss)=>`<h3>${t}</h3><div class="grid">${ss.map(songCard).join('')}</div>`;return `<section class="card"><h2>Trilhas de Aprendizado</h2><p>Estuda em ordem, no teu ritmo: cada trilha usa as versões Fácil, Médio e Elaborado das cifras. Na trilha Fácil, o objetivo é terminar a música inteira sem parar, mesmo devagar. Na Média, a mão direita não para nas trocas. Na Elaborada entram acordes com sétima, diminutos e pontes — a harmonia como ela é gravada. Sobe de trilha quando a atual ficar confortável em três práticas seguidas.</p>${sec('Fácil — Primeiros acordes',by(4))}${sec('Médio — Trocas e ritmo',by(6))}${sec('Elaborado — Harmonia completa',SONGS.filter(s=>(s.chords||[]).length>6).slice(0,6))}</section>`},
  ritmos:()=>`<section class="card"><h2>Estudo de Ritmos</h2><p>A levada é o desenho da mão direita: ↓ é batida para baixo, ↑ para cima, — é pausa mantendo o movimento. Treina cada levada primeiro com as cordas abafadas, só o ritmo, com o metrônomo a 60 BPM; depois coloca um acorde fácil (C ou Am) e só então leva para a música. Ritmo firme com acorde simples soa melhor que acorde difícil fora do tempo.</p>${[['Levada básica','↓ ↓ ↓ ↓','Uma batida por compasso. Começa aqui.'],['Levada pop','↓ ↓ ↑ ↑ ↓ ↑','A mais usada: desce, desce, sobe-sobe, desce, sobe.'],['Reggae','— ↓ — ↓','Batida no contratempo, mão relaxada.'],['Valsa','↓ ↓ ↑ ↓ ↑ ↑','Três tempos: forte, fraco, fraco.'],['Dedilhado','4-3-2-1','Uma corda de cada vez, do grave pro agudo.']].map(r=>`<div class="sec"><b>${r[0]}</b><div class="prog">${r[1]}</div><p>${r[2]}</p></div>`).join('')}</section>`,
  afinador:()=>`<section class="card"><h2>Afinador</h2><p>Afinação padrão <b>G4 C4 E4 A4</b> — de cima para baixo, com o ukulele na posição de tocar: Sol, Dó, Mi, Lá. Toca numa corda pra ouvir a referência, ou usa o microfone. Afina sempre subindo até a nota: se passar, afrouxa abaixo e sobe de novo. Cordas novas desafinam nos primeiros dias; é normal, afina antes de cada prática.</p><div class="chords">${[['G',392],['C',261.63],['E',329.63],['A',440]].map(n=>`<button class="lv" onclick="tone(${n[1]})">${n[0]}</button>`).join('')}</div><p><button class="toolbtn" onclick="micTuner(this)">🎤 Afinar com microfone</button> <span id="tuneresult"></span></p></section>`,
@@ -294,7 +302,7 @@ function go(tab){activeTab=tab;songOpen=false;if(tab!=='musicas')document.getEle
  blog:()=>`<section class="card"><h2>Blog — guias de ukulele</h2><p>Guias escritos pela equipe do UkeMaster Pro para quem está aprendendo: leitura de cifra, primeiros acordes, ritmo, afinação e rotina de estudo.</p>${[['como-ler-uma-cifra-mapa','Como ler uma cifra-mapa','Estrutura, seções e os três níveis explicados sem jargão.'],['primeiros-acordes-ukulele','Os primeiros acordes do ukulele','C, F, G, Am e o caminho para a primeira música completa.'],['troca-de-acordes-sem-parar','Trocar de acorde sem parar a mão direita','O exercício que destrava quem trava em cada troca.'],['afinacao-ukulele-gcea','Afinação GCEA: o que é e como afinar','A afinação padrão, corda por corda, e os erros mais comuns.'],['ritmo-e-levadas-para-iniciantes','Ritmo e levadas para iniciantes','Da batida simples à levada pop, com metrônomo.'],['rotina-de-estudo-15-minutos','Rotina de estudo de 15 minutos por dia','Um plano simples e repetível para evoluir toda semana.']].map(a=>`<div class="sec"><b><a href="/blog/${a[0]}.html">${a[1]}</a></b><p>${a[2]}</p></div>`).join('')}</section>`
  };
  view.innerHTML=(V[tab]||V.blog)();
- if(tab==='videos')fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{document.getElementById('videolist').innerHTML=(d.videos||[]).map(v=>`<p><a href="${v.url}" target="_blank" rel="noopener">▶ ${v.title}</a></p>`).join('')||'Sem vídeos agora.'}).catch(()=>{});
+ if(tab==='videos')fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{document.getElementById('videolist').innerHTML=(d.videos||[]).map(v=>`<p><a href="${safeUrl(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a></p>`).join('')||'Sem vídeos agora.'}).catch(()=>{});
 }
 let AC;function tone(f){AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.6);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+1.6);}
 async function micTuner(btn){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});AC=AC||new(window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaStreamSource(st),an=AC.createAnalyser();an.fftSize=2048;src.connect(an);btn.textContent='🎤 Ouvindo… toca uma corda';const buf=new Float32Array(an.fftSize);const notes=[['G4',392],['C4',261.63],['E4',329.63],['A4',440]];
@@ -320,6 +328,6 @@ function pushAds(){if(!adsLoaded||!adsEligible())return;document.querySelectorAl
 try{const c=localStorage.getItem('ukm-consent');if(!c)showCookieBar();}catch(e){showCookieBar()}
 renderNav();
 
-fetch('/catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;const m=location.pathname.match(/^\/musica\/([a-z0-9-]+)/);if(m&&SONGS.some(s=>s.slug===m[1]))openSong(m[1]);else{const tabMap={'/trilhas':'trilhas','/dicionario':'dicionario','/afinador':'afinador','/ritmos':'ritmos','/metronomo':'metronomo','/videos':'videos','/blog':'blog','/dashboard':'dashboard','/playlists':'playlists'};if(tabMap[location.pathname])go(tabMap[location.pathname]);else list();}renderNav();maybeLoadAds();const f=SONGS[new Date().getDate()%SONGS.length];if(f)document.getElementById('featuredBody').innerHTML=`<a href="/musica/${f.slug}"><b>${f.title}</b></a><br>${f.artist}<br><small>Tom ${f.key||'C'}</small><br><a class="playbtn" href="/musica/${f.slug}">▶ TOCAR</a>`;maybeLoadAds();})
+fetch('/catalogo.json').then(r=>r.json()).then(d=>{SONGS=d.songs||d;const m=location.pathname.match(/^\/musica\/([a-z0-9-]+)/);if(m&&SONGS.some(s=>s.slug===m[1]))openSong(m[1]);else{const tabMap={'/trilhas':'trilhas','/dicionario':'dicionario','/afinador':'afinador','/ritmos':'ritmos','/metronomo':'metronomo','/videos':'videos','/blog':'blog','/dashboard':'dashboard','/playlists':'playlists'};if(tabMap[location.pathname])go(tabMap[location.pathname]);else list();}renderNav();maybeLoadAds();const f=SONGS[new Date().getDate()%SONGS.length];if(f)document.getElementById('featuredBody').innerHTML=`<a href="/musica/${encodeURIComponent(f.slug||'')}"><b>${esc(f.title)}</b></a><br>${esc(f.artist)}<br><small>Tom ${esc(f.key||'C')}</small><br><a class="playbtn" href="/musica/${encodeURIComponent(f.slug||'')}">▶ TOCAR</a>`;maybeLoadAds();})
  .catch(()=>{view.innerHTML='<p>Catálogo carregando…</p>';});
 </script></body></html>

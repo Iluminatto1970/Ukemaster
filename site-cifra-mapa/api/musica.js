@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
     byArtist: { '@type': 'MusicGroup', name: s.artist },
     url,
     inLanguage: 'pt-BR',
-    ...(s.youtube ? { video: { '@type': 'VideoObject', name: `${s.title} no ukulele`, embedUrl: `https://www.youtube-nocookie.com/embed/${s.youtube}` } } : {}),
+    ...(/^[A-Za-z0-9_-]{6,20}$/.test(String(s.youtube||'')) ? { video: { '@type': 'VideoObject', name: `${s.title} no ukulele`, embedUrl: `https://www.youtube-nocookie.com/embed/${s.youtube}` } } : {}),
   };
 
   const sectionsHtml = (s.sections || [])
@@ -68,7 +68,7 @@ module.exports = async (req, res) => {
   }
   html = html.replace(
     '</head>',
-    `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script></head>`
+    `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script></head>`
   );
   html = html.replace(
     '</body>',
