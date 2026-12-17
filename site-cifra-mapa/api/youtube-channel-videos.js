@@ -37,6 +37,7 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
     res.status(200).json({ channel: '@ukemasterpro', videos });
   } catch (e) {
+    console.error('youtube-channel-videos:', e && e.message);
     res.status(502).json({ channel: '@ukemasterpro', videos: [] });
   }
 }
