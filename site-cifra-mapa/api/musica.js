@@ -5,10 +5,10 @@ const songs = require('./_songs.json');
 const bySlug = new Map(songs.map((s) => [s.slug, s]));
 
 const esc = (t) =>
-  String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 module.exports = async (req, res) => {
-  const slug = String((req.query && req.query.slug) || '');
+  const slug = /^[a-z0-9-]{1,120}$/.test(String((req.query && req.query.slug) || '')) ? String(req.query.slug) : '';
   const s = bySlug.get(slug);
   if (!s) {
     res.statusCode = 404;
@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
 
   let shell;
   try {
-    const r = await fetch('https://ukemasterpro.com/', { headers: { 'user-agent': 'ukemaster-prerender' } });
+    const r = await fetch('https://ukemasterpro.com/', { headers: { 'user-agent': 'ukemaster-prerender' }, signal: AbortSignal.timeout(8000) });
     shell = await r.text();
   } catch (e) {
     shell = '';

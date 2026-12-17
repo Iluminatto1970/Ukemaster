@@ -13,8 +13,9 @@ function decode(s) {
 }
 
 export default async function handler(req, res) {
+  if (req.method !== 'GET') { res.status(405).json({ channel: '@ukemasterpro', videos: [] }); return; }
   try {
-    const r = await fetch(FEED, { headers: { 'user-agent': 'UkeMasterPro/1.0 (+https://ukemasterpro.com)' } });
+    const r = await fetch(FEED, { headers: { 'user-agent': 'UkeMasterPro/1.0 (+https://ukemasterpro.com)' }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error('feed ' + r.status);
     const xml = await r.text();
     const videos = [];
@@ -22,7 +23,7 @@ export default async function handler(req, res) {
       const id = (entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1];
       const title = (entry.match(/<title>([\s\S]*?)<\/title>/) || [])[1];
       const published = (entry.match(/<published>([^<]+)<\/published>/) || [])[1];
-      if (!id || !title) continue;
+      if (!id || !title || !/^[A-Za-z0-9_-]{6,20}$/.test(id)) continue;
       videos.push({
         id,
         title: decode(title),
@@ -36,6 +37,6 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
     res.status(200).json({ channel: '@ukemasterpro', videos });
   } catch (e) {
-    res.status(502).json({ channel: '@ukemasterpro', videos: [], error: String(e && e.message || e) });
+    res.status(502).json({ channel: '@ukemasterpro', videos: [] });
   }
 }

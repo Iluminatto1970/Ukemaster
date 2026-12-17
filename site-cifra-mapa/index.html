@@ -191,6 +191,7 @@ input[type=range]{accent-color:#F26419}
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const safeUrl=u=>{try{const x=new URL(String(u||''),location.origin);return(x.protocol==='https:'||x.protocol==='http:')?esc(x.href):'#'}catch(e){return'#'}};
 const ytId=id=>/^[A-Za-z0-9_-]{6,20}$/.test(String(id||''))?String(id):'';
+const favs=()=>{try{const f=JSON.parse(localStorage.getItem('ukm-favs')||'[]');return Array.isArray(f)?f.filter(x=>typeof x==='string'):[]}catch(e){return[]}};
 const FING={C:[0,0,0,3],F:[2,0,1,0],G:[0,2,3,2],Am:[2,0,0,0],Em:[0,4,3,2],Dm:[2,2,1,0],
 A:[2,1,0,0],D:[2,2,2,0],E:[1,4,0,2],Bb:[3,2,1,1],Bm:[4,2,2,2],'F#m':[2,1,2,0],
 'G7':[0,2,1,2],'C7':[0,0,0,1],'A7':[0,1,0,0],'D7':[2,0,2,0],'E7':[1,2,0,2],'B7':[2,3,2,2],
@@ -220,8 +221,7 @@ function list(filter=''){songOpen=false;
     window._artists=artists;
     body='<div class="grid">'+artists.map((a,i)=>{const n=SONGS.filter(s=>s.artist===a).length;return `<button class="song" onclick="pickArtist(${i})"><b>${esc(a)}</b><span>${n} ${n===1?'música':'músicas'}</span></button>`}).join('')+'</div>';
   }else if(subTab==='listas'&&!filter){
-    const favs=JSON.parse(localStorage.getItem('ukm-favs')||'[]');
-    const favSongs=SONGS.filter(s=>favs.includes(s.slug));
+    const favSongs=SONGS.filter(s=>favs().includes(s.slug));
     body=favSongs.length?'<div class="grid">'+favSongs.map(songCard).join('')+'</div>':'<section class="card"><h2>Minhas listas</h2><p>Ainda vazia. Abre uma cifra e toca em “☆ Guardar no repertório”.</p></section>';
   }else{
     body=(!filter?`<div class="rankcard"><div class="rankhead"><span>⭐ Novidades</span><span style="color:#FCD34D">${SONGS.length} canções</span></div>`+
@@ -252,7 +252,7 @@ function openSong(slug){
   <div>${vs.map((v,i)=>`<button class="lv${i===0?' on':''}" data-i="${i}" onclick="showLevel(currentSlug,${i})">${esc(v.label)}</button>`).join('')}</div>
   <div id="lvl"></div>
   ${ytId(s.youtube)?`<iframe src="https://www.youtube-nocookie.com/embed/${ytId(s.youtube)}" title="${esc(s.title)} no ukulele" allowfullscreen></iframe><p><a href="https://youtu.be/${ytId(s.youtube)}" target="_blank" rel="noopener">▶ Assistir no YouTube</a> · <a href="${AITV_CHANNEL}" target="_blank" rel="noopener">▶ Canal na AITV</a></p>`:''}
-  <p><button class="lv" onclick="toggleFav(currentSlug,this)">${JSON.parse(localStorage.getItem('ukm-favs')||'[]').includes(slug)?'★ No repertório':'☆ Guardar no repertório'}</button></p>
+  <p><button class="lv" onclick="toggleFav(currentSlug,this)">${favs().includes(slug)?'★ No repertório':'☆ Guardar no repertório'}</button></p>
   <div class="adbox"><div class="adlabel">Publicidade</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7409769323856107" data-ad-slot="7294871315" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
   ${s.source_url?`<p class="cue">Referência da harmonia: <a href="${safeUrl(s.source_url)}" rel="nofollow noopener" target="_blank">fonte</a></p>`:''}
   </section>`;
@@ -297,10 +297,10 @@ renderVideos(FALLBACK_VIDEOS);
 fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{if(d.videos&&d.videos.length)renderVideos(d.videos);}).catch(()=>{});
 
 
-function toggleFav(slug,btn){let f=JSON.parse(localStorage.getItem('ukm-favs')||'[]');if(f.includes(slug)){f=f.filter(x=>x!==slug);btn.textContent='☆ Guardar no repertório'}else{f.push(slug);btn.textContent='★ No repertório'}localStorage.setItem('ukm-favs',JSON.stringify(f));renderNav();}
+function toggleFav(slug,btn){let f=favs();if(f.includes(slug)){f=f.filter(x=>x!==slug);btn.textContent='☆ Guardar no repertório'}else{f.push(slug);btn.textContent='★ No repertório'}localStorage.setItem('ukm-favs',JSON.stringify(f));renderNav();}
 const NAV=[['musicas','🏠 HOME'],['dashboard','💛 MEUS REPERTÓRIOS'],['dicionario','📖 DICIONÁRIO'],['trilhas','🎓 TRILHAS'],['playlists','🎵 PLAYLISTS'],['ritmos','🎶 ESTUDO DE RITMOS'],['afinador','📻 AFINADOR'],['metronomo','⏱️ METRÔNOMO'],['videos','🎬 VÍDEO AULAS'],['blog','📰 BLOG']];
 let activeTab='musicas';
-function renderNav(){document.getElementById('navitems').innerHTML=NAV.map(([id,label])=>`<button class="item${activeTab===id?' on':''}" onclick="go('${id}')"><span>${label}</span>${id==='musicas'?`<span class="badge">${SONGS.length||'···'}</span>`:id==='playlists'?`<span class="badge">${JSON.parse(localStorage.getItem('ukm-favs')||'[]').length}</span>`:''}</button>`).join('');}
+function renderNav(){document.getElementById('navitems').innerHTML=NAV.map(([id,label])=>`<button class="item${activeTab===id?' on':''}" onclick="go('${id}')"><span>${label}</span>${id==='musicas'?`<span class="badge">${SONGS.length||'···'}</span>`:id==='playlists'?`<span class="badge">${favs().length}</span>`:''}</button>`).join('');}
 function go(tab){activeTab=tab;songOpen=false;if(tab!=='musicas')document.getElementById('adhome').hidden=true;renderNav();document.getElementById('sidenav').classList.remove('open');window.scrollTo(0,0);
  if(tab==='musicas'){subTab='todas';list(document.getElementById('q').value);return}
  if(tab==='playlists'||tab==='dashboard'){subTab='listas';list();return}
@@ -317,7 +317,7 @@ function go(tab){activeTab=tab;songOpen=false;if(tab!=='musicas')document.getEle
  if(tab==='videos')fetch('/api/youtube-channel-videos').then(r=>r.json()).then(d=>{document.getElementById('videolist').innerHTML=(d.videos||[]).map(v=>`<p><a href="${safeUrl(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a></p>`).join('')||'Sem vídeos agora.'}).catch(()=>{});
 }
 let AC;function tone(f){AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.6);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+1.6);}
-async function micTuner(btn){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});AC=AC||new(window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaStreamSource(st),an=AC.createAnalyser();an.fftSize=2048;src.connect(an);btn.textContent='🎤 Ouvindo… toca uma corda';const buf=new Float32Array(an.fftSize);const notes=[['G4',392],['C4',261.63],['E4',329.63],['A4',440]];
+async function micTuner(btn){if(window._micStream){window._micStream.getTracks().forEach(tr=>tr.stop());window._micStream=null;btn.textContent='🎤 Afinar com microfone';return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});window._micStream=st;AC=AC||new(window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaStreamSource(st),an=AC.createAnalyser();an.fftSize=2048;src.connect(an);btn.textContent='🎤 Ouvindo… toca uma corda';const buf=new Float32Array(an.fftSize);const notes=[['G4',392],['C4',261.63],['E4',329.63],['A4',440]];
  const tick=()=>{an.getFloatTimeDomainData(buf);let best=0,bl=0;for(let lag=20;lag<600;lag++){let c=0;for(let i=0;i<buf.length-lag;i++)c+=buf[i]*buf[i+lag];if(c>bl){bl=c;best=lag}}const f=best?AC.sampleRate/best:0;
  if(f>150&&f<600){const n=notes.reduce((a,b)=>Math.abs(b[1]-f)<Math.abs(a[1]-f)?b:a);const cents=Math.round(1200*Math.log2(f/n[1]));document.getElementById('tuneresult').textContent=`${f.toFixed(1)} Hz — perto de ${n[0]} (${cents>0?'+':''}${cents} cents) ${Math.abs(cents)<8?'✅ afinado!':cents>0?'⬇ afrouxa um pouco':'⬆ aperta um pouco'}`;}
  requestAnimationFrame(tick)};tick();}catch(e){document.getElementById('tuneresult').textContent='Microfone não autorizado — usa os tons de referência.'}}
