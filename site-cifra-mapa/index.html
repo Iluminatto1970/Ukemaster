@@ -140,7 +140,20 @@ input[type=range]{accent-color:#F26419}
 @media(max-width:640px){.wordmark{font-size:17px}.tagline{display:none}.hero h1{font-size:26px}.hwrap{gap:10px;padding:10px 14px}}
 </style><meta name="google-site-verification" content="DyTC4pmk_p7fCSWWXCLvPPQOuftd5pENw5Vmgc9ONDo">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-50LBHMB9ZE"></script>
-<script>gtag('js',new Date());gtag('config','G-50LBHMB9ZE');try{if(localStorage.getItem('ukm-consent')==='granted'){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1180750114310807');fbq('track','PageView');}}catch(e){}</script>
+<script>gtag('js',new Date());gtag('config','G-50LBHMB9ZE');
+window.__ukmLoadPixel=function(){try{if(localStorage.getItem('ukm-consent')!=='granted'||window.fbq)return}catch(e){return}!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1180750114310807');fbq('track','PageView');};
+window.__ukmLoadPixel();
+// Eventos Pixel+GA4: so disparam com consentimento concedido (ukm-consent)
+document.addEventListener('click',function(ev){
+  try{if(localStorage.getItem('ukm-consent')!=='granted')return}catch(e){return}
+  var a=ev.target.closest&&ev.target.closest('a');if(!a)return;
+  var href=a.getAttribute('href')||'';
+  function track(meta,ga,params){if(window.fbq)fbq('track',meta,params);gtag('event',ga,{items:params&&params.content_name?[{item_name:params.content_name,quantity:1}]:undefined,method:params&&params.method});}
+  if(href.indexOf('chat.whatsapp.com')>-1)track('Lead','generate_lead',{content_name:'Comunidade UkeMaster Pro',method:'whatsapp_community'});
+  else if(href.indexOf('wa.me/')>-1)track('Contact','contact',{content_name:'WhatsApp UkeMaster Pro',method:'whatsapp'});
+  else if(href.indexOf('apoia.se')>-1)track('InitiateCheckout','begin_checkout',{content_name:'APOIA.se UkeMaster Pro'});
+  else if(href.indexOf('/musica/')===0)track('ViewContent','view_item',{content_name:'Cifra '+href.replace('/musica/',''),content_type:'product'});
+});</script>
 </head><body>
 <div class="topfix">
 <div class="banner"><span id="apoiaMsg">Este portal é 100% gratuito: os anúncios que você vê mantêm tudo de pé. 🙏</span><a class="apoia" href="https://apoia.se/ukemasterpro" target="_blank" rel="noopener noreferrer">💚 Doar no APOIA.se</a></div>
@@ -335,7 +348,7 @@ document.getElementById('tipBody').textContent=TIPS[new Date().getDate()%TIPS.le
 function showCookieBar(){document.getElementById('cookiebar').hidden=false}
 function setConsent(granted){try{localStorage.setItem('ukm-consent',granted?'granted':'denied')}catch(e){}
  gtag('consent','update',{'ad_storage':granted?'granted':'denied','ad_user_data':granted?'granted':'denied','ad_personalization':granted?'granted':'denied','analytics_storage':granted?'granted':'denied'});
- document.getElementById('cookiebar').hidden=true;if(granted)maybeLoadAds();}
+ document.getElementById('cookiebar').hidden=true;if(granted){maybeLoadAds();if(window.__ukmLoadPixel)window.__ukmLoadPixel();}}
 let adsLoaded=false;
 function maybeLoadAds(){try{if(localStorage.getItem('ukm-consent')!=='granted')return}catch(e){return}if(!adsEligible())return;loadAds();}
 function loadAds(){if(!adsEligible())return;if(adsLoaded){pushAds();return}adsLoaded=true;const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7409769323856107';s.crossOrigin='anonymous';s.onload=pushAds;document.head.appendChild(s);}
