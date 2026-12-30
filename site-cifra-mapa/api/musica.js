@@ -8,6 +8,7 @@ const esc = (t) =>
   String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 module.exports = async (req, res) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; res.setHeader('Allow', 'GET, HEAD'); return res.end(); }
   const slug = /^[a-z0-9-]{1,120}$/.test(String((req.query && req.query.slug) || '')) ? String(req.query.slug) : '';
   const s = bySlug.get(slug);
   if (!s) {
@@ -28,6 +29,7 @@ module.exports = async (req, res) => {
   let shell;
   try {
     const r = await fetch('https://ukemasterpro.com/', { headers: { 'user-agent': 'ukemaster-prerender' }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error('shell ' + r.status);
     shell = await r.text();
   } catch (e) {
     shell = '';
@@ -53,15 +55,15 @@ module.exports = async (req, res) => {
     .join('');
 
   let html = shell
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
-    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)
-    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`)
-    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`)
-    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`)
-    .replace(/<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="music.song">')
-    .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(title)}">`)
-    .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(desc)}">`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${esc(desc)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, () => `<link rel="canonical" href="${url}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, () => `<meta property="og:title" content="${esc(title)}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, () => `<meta property="og:description" content="${esc(desc)}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, () => `<meta property="og:url" content="${url}">`)
+    .replace(/<meta property="og:type" content="[^"]*">/, () => '<meta property="og:type" content="music.song">')
+    .replace(/<meta name="twitter:title" content="[^"]*">/, () => `<meta name="twitter:title" content="${esc(title)}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/, () => `<meta name="twitter:description" content="${esc(desc)}">`);
 
   if (!html.includes('rel="canonical"')) {
     html = html.replace('</head>', `<link rel="canonical" href="${url}"></head>`);
@@ -76,7 +78,10 @@ module.exports = async (req, res) => {
       `<p>Cifra de ukulele${s.key ? ` no tom ${esc(s.key)}` : ''}. Acordes: ${esc(chords)}.</p>` +
       `<p>Mapa de acordes próprio do UkeMaster Pro, em três versões: Fácil (poucos acordes, uma batida por compasso, pra começar), ` +
       `Médio (tocando junto, sem parar a mão direita) e Elaborado (harmonia completa). Siga a estrutura abaixo — intro, verso, refrão e ponte — ` +
-      `com os diagramas de posição e a levada na página interativa.</p>${sectionsHtml}` +
+      `com os diagramas de posição e a levada na página interativa.</p>` +
+      `<h2>Como estudar esta música</h2><p>Comece pela versão Fácil, uma seção de cada vez, em loop, até a troca entre ${(s.chords||[]).slice(0,4).map(esc).join(', ')} ficar automática. ` +
+      `Mantenha a mão direita batendo mesmo se a esquerda atrasar: entre no compasso seguinte sem parar o pulso. Depois junte verso e refrão, ` +
+      `passe à versão Média com a levada completa e só então à Elaborada. Afine em G4 C4 E4 A4 antes de praticar e use andamento confortável no metrônomo.</p>${sectionsHtml}` +
       `<p><a href="https://ukemasterpro.com/trilhas">Trilhas de aprendizado</a> · <a href="https://ukemasterpro.com/dicionario">Dicionário de acordes</a> · ` +
       `<a href="https://ukemasterpro.com/direitos-autorais.html">Direitos autorais e remoção</a></p></main></noscript></body>`
   );

@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.googletagmanager.com https://connect.facebook.net https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://fundingchoicesmessages.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.googletagmanager.com https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://fundingchoicesmessages.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         {
           "key": "X-Frame-Options",
@@ -56,6 +56,11 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/api/_songs.json",
+      "destination": "/404.html",
+      "permanent": false
+    },
+    {
       "destination": "https://ukemasterpro.com/:path*",
       "has": [
         {
@@ -88,11 +93,11 @@
     },
     {
       "source": "/trilhas",
-      "destination": "/index.html"
+      "destination": "/trilhas.html"
     },
     {
       "source": "/dicionario",
-      "destination": "/index.html"
+      "destination": "/dicionario.html"
     },
     {
       "source": "/afinador",
@@ -100,7 +105,7 @@
     },
     {
       "source": "/ritmos",
-      "destination": "/index.html"
+      "destination": "/ritmos.html"
     },
     {
       "source": "/metronomo",
@@ -112,7 +117,7 @@
     },
     {
       "source": "/blog",
-      "destination": "/index.html"
+      "destination": "/blog.html"
     },
     {
       "source": "/dashboard",

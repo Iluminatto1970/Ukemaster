@@ -13,7 +13,7 @@ function decode(s) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') { res.status(405).json({ channel: '@ukemasterpro', videos: [] }); return; }
+  if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); res.status(405).json({ channel: '@ukemasterpro', videos: [] }); return; }
   try {
     const r = await fetch(FEED, { headers: { 'user-agent': 'UkeMasterPro/1.0 (+https://ukemasterpro.com)' }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error('feed ' + r.status);

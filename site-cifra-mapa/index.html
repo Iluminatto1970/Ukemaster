@@ -149,14 +149,14 @@ document.addEventListener('click',function(ev){
   var a=ev.target.closest&&ev.target.closest('a');if(!a)return;
   var href=a.getAttribute('href')||'';
   function track(meta,ga,params){if(window.fbq)fbq('track',meta,params);gtag('event',ga,{items:params&&params.content_name?[{item_name:params.content_name,quantity:1}]:undefined,method:params&&params.method});}
-  if(href.indexOf('chat.whatsapp.com')>-1)track('Lead','generate_lead',{content_name:'Comunidade UkeMaster Pro',method:'whatsapp_community'});
+  if(href.indexOf('chat.whatsapp.com')>-1)track('Contact','contact',{content_name:'Comunidade UkeMaster Pro',method:'whatsapp_community'});
   else if(href.indexOf('wa.me/')>-1)track('Contact','contact',{content_name:'WhatsApp UkeMaster Pro',method:'whatsapp'});
   else if(href.indexOf('apoia.se')>-1)track('InitiateCheckout','begin_checkout',{content_name:'APOIA.se UkeMaster Pro'});
   else if(href.indexOf('/musica/')===0)track('ViewContent','view_item',{content_name:'Cifra '+href.replace('/musica/',''),content_type:'product'});
 });</script>
 </head><body>
 <div class="topfix">
-<div class="banner"><span id="apoiaMsg">Este portal é 100% gratuito: os anúncios que você vê mantêm tudo de pé. 🙏</span><a class="apoia" href="https://apoia.se/ukemasterpro" target="_blank" rel="noopener noreferrer">💚 Doar no APOIA.se</a></div>
+<div class="banner"><span id="apoiaMsg">Portal gratuito de cifras e trilhas de ukulele.</span><a class="apoia" href="https://apoia.se/ukemasterpro" target="_blank" rel="noopener noreferrer">💚 Doar no APOIA.se</a></div>
 <header><div class="hwrap">
 <button class="menubtn" aria-label="Abrir Menu" onclick="document.getElementById('sidenav').classList.toggle('open')" style="background:none;border:0;font-size:20px;cursor:pointer;color:#1D2D44">☰</button>
 <button class="logo" onclick="go('musicas')" title="Ir para o início"><img src="https://ukemasterpro.com/logo.png" alt="UkeMaster Pro"><span><span class="wordmark">UKEMASTER<span class="pro">PRO</span></span><div class="tagline">Seu portal do ukulele</div></span></button>
@@ -165,7 +165,7 @@ document.addEventListener('click',function(ev){
 <button title="Idioma" aria-label="Idioma">🌐 <span style="font-size:12px;font-weight:900">PT</span></button>
 <a href="https://apoia.se/ukemasterpro" target="_blank" rel="noopener noreferrer" title="Apoiar o projeto" aria-label="Apoiar o projeto">✉️</a>
 <button title="Notificações" aria-label="Notificações">🔔<span class="bellbadge">1</span></button>
-<a class="signup" href="/contato.html" title="Cadastrar Grátis">✨ Cadastrar Grátis</a>
+<a class="signup" href="/contato.html" title="Contato">✉️ Contato</a>
 </div>
 </div></header>
 </div>
@@ -198,7 +198,7 @@ document.addEventListener('click',function(ev){
 <div id="ytbody"><div class="body"><p class="ttl">Vídeos do canal</p><p class="meta">@ukemasterpro · carregando…</p></div></div>
 </section></aside>
 </div>
-<footer>© 2026 <a href="https://iluminattodev.vercel.app" target="_blank" rel="noopener noreferrer">Iluminatto Moraes</a> — Tudo 100% Gratuito • Mantido por Anúncios e Comunidade
+<footer>© 2026 Iluminatto Moraes — Tudo 100% Gratuito • Mantido por Anúncios e Comunidade
 &nbsp;•&nbsp; Afinação padrão G4 C4 E4 A4 &nbsp;•&nbsp;
 <a href="/sobre.html">Sobre</a> · <a href="/contato.html">Contato</a> · <a href="/privacidade.html">Privacidade</a> · <a href="/termos.html">Termos</a> · <a href="/direitos-autorais.html">Direitos autorais</a> · <a href="#" onclick="showCookieBar();return false">Cookies</a></footer>
 <div class="cookiebar" id="cookiebar" hidden><span style="flex:1;min-width:240px">Usamos cookies para manter o portal gratuito com anúncios do Google AdSense. Você aceita cookies de publicidade? <a href="/privacidade.html" style="color:#F6AE2D">Política de Privacidade</a></span><button class="no" onclick="setConsent(false)">Recusar</button><button class="ok" onclick="setConsent(true)">Aceitar</button></div>
@@ -269,7 +269,7 @@ function openSong(slug){
   <div id="lvl"></div>
   ${ytId(s.youtube)?`<iframe src="https://www.youtube-nocookie.com/embed/${ytId(s.youtube)}" title="${esc(s.title)} no ukulele" allowfullscreen></iframe><p><a href="https://youtu.be/${ytId(s.youtube)}" target="_blank" rel="noopener">▶ Assistir no YouTube</a> · <a href="${AITV_CHANNEL}" target="_blank" rel="noopener">▶ Canal na AITV</a></p>`:''}
   <p><button class="lv" onclick="toggleFav(currentSlug,this)">${favs().includes(slug)?'★ No repertório':'☆ Guardar no repertório'}</button></p>
-  <div class="adbox"><div class="adlabel">Publicidade</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7409769323856107" data-ad-slot="7294871315" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
+  <div class="adbox" id="adsong" hidden><div class="adlabel">Publicidade</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7409769323856107" data-ad-slot="7294871315" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
   ${s.source_url?`<p class="cue">Referência da harmonia: <a href="${safeUrl(s.source_url)}" rel="nofollow noopener" target="_blank">fonte</a></p>`:''}
   </section>`;
   showLevel(slug,0); window.scrollTo(0,0); maybeLoadAds();
@@ -340,7 +340,7 @@ async function micTuner(btn){if(window._micStream){window._micStream.getTracks()
 let metroBpm=80,metroTimer=null;
 function toggleMetro(btn){if(metroTimer){clearInterval(metroTimer);metroTimer=null;btn.textContent='▶ Começar';return}btn.textContent='⏸ Parar';const beat=()=>tone(880);beat();metroTimer=setInterval(beat,60000/metroBpm);}
 // Barra APOIA.se — mensagens rotativas do portal original (12s)
-const APOIA_MSGS=['Este portal é 100% gratuito: os anúncios que você vê mantêm tudo de pé. 🙏','Apoie no APOIA.se e entre para a comunidade! 💚','Sem paywall: anúncios + comunidade mantêm o UkeMaster Pro vivo.','Faça parte da comunidade de apoiadores no APOIA.se.'];
+const APOIA_MSGS=['Portal gratuito de cifras e trilhas de ukulele.','Apoie no APOIA.se e entre para a comunidade! 💚','Sem paywall: aprenda no seu ritmo, do primeiro acorde.','Faça parte da comunidade de apoiadores no APOIA.se.'];
 let apoiaIdx=0;setInterval(()=>{apoiaIdx=(apoiaIdx+1)%APOIA_MSGS.length;document.getElementById('apoiaMsg').textContent=APOIA_MSGS[apoiaIdx]},12000);
 const TIPS=['Troque as cordas a cada 2–3 meses para manter o som brilhante.','Afinar antes de toda prática treina seu ouvido — use o afinador do app!','5 minutos por dia rendem mais que 1 hora no fim de semana.','Pratique o ritmo no metrônomo começando devagar (60 BPM) e aumente aos poucos.','Aperte os acordes perto do traste — menos força, som mais limpo.','Aprenda os acordes do campo harmônico de C primeiro: C, Dm, Em, F, G, Am.','Deixe o polegar atrás do braço do ukulele para maior alcance dos dedos.','Grave seu som de vez em quando — ouvir depois mostra a evolução.'];
 document.getElementById('tipBody').textContent=TIPS[new Date().getDate()%TIPS.length];
@@ -350,7 +350,7 @@ function setConsent(granted){try{localStorage.setItem('ukm-consent',granted?'gra
  gtag('consent','update',{'ad_storage':granted?'granted':'denied','ad_user_data':granted?'granted':'denied','ad_personalization':granted?'granted':'denied','analytics_storage':granted?'granted':'denied'});
  document.getElementById('cookiebar').hidden=true;if(granted){maybeLoadAds();if(window.__ukmLoadPixel)window.__ukmLoadPixel();}}
 let adsLoaded=false;
-function maybeLoadAds(){try{if(localStorage.getItem('ukm-consent')!=='granted')return}catch(e){return}if(!adsEligible())return;loadAds();}
+function maybeLoadAds(){try{if(localStorage.getItem('ukm-consent')!=='granted')return}catch(e){return}if(!adsEligible())return;var a=document.getElementById('adsong');if(a)a.hidden=false;loadAds();}
 function loadAds(){if(!adsEligible())return;if(adsLoaded){pushAds();return}adsLoaded=true;const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7409769323856107';s.crossOrigin='anonymous';s.onload=pushAds;document.head.appendChild(s);}
 function pushAds(){if(!adsLoaded||!adsEligible())return;document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(el=>{if(el.closest('[hidden]'))return;try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});}
 try{const c=localStorage.getItem('ukm-consent');if(!c)showCookieBar();}catch(e){showCookieBar()}
