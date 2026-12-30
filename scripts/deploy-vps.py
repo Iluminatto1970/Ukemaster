@@ -16,7 +16,7 @@ import pathlib
 
 import paramiko
 
-HOST = "100.72.114.76"
+HOST = "100.84.9.109"
 USER = "root"
 PASSWORD = os.environ.get("VPS_PASSWORD")
 if not PASSWORD:

@@ -238,7 +238,7 @@ pending → processing → done | failed
 
   | Máquina | Acesso | Observações |
   |---|---|---|
-  | **VPS** (`root@100.72.114.76`) | SSH por chave (Tailscale) | destino `/root/ukemaster-cron`; **fica offline** se a VPS estiver desligada (o script avisa) |
+  | **VPS EletricHost** (`root@100.84.9.109`, override `VPS_HOST`) | SSH por chave (Tailscale) | destino `/root/ukemaster-cron`; produção desde 19/12/2026. Hetzner é só rollback desligado — **não religar** |
   | **Desktop** (`iluminatto@desktop`) | plink/pscp com senha | defina `DESKTOP_PW='<senha>'`; a pasta `dist-cron` é descoberta pela tarefa agendada |
   | **Acer** (opcional) | SSH por chave | configure `ACER_HOST`, `ACER_USER`, `ACER_CRON_DIR` |
 

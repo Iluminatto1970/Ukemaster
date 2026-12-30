@@ -1,5 +1,5 @@
 /**
- * Configura a VPS do Tailscale (100.72.114.76) via paramiko:
+ * Configura a VPS EletricHost do Tailscale (100.84.9.109) via paramiko:
  *  1) conecta como root com senha (informada via env VPS_PASSWORD);
  *  2) instala a chave pública local (~/.ssh/id_ed25519.pub) no authorized_keys
  *     (acesso futuro por chave, sem senha);
@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-const HOST = '100.72.114.76';
+const HOST = process.env.VPS_HOST || '100.84.9.109'; // EletricHost
 const USER = 'root';
 const PASSWORD = process.env.VPS_PASSWORD;
 if (!PASSWORD) {
@@ -64,4 +64,4 @@ console.log('crontab:', (await run('crontab -l 2>/dev/null')) || '(vazio)');
 console.log('dirs :', await run("ls -d ~/ukemaster-cron ~/UkeMaster 2>/dev/null || echo '(sem projeto ainda)'"));
 
 await client.close();
-console.log('\n✅ VPS configurada — agora use ssh -i ~/.ssh/id_ed25519 root@100.72.114.76');
+console.log('\n✅ VPS configurada — agora use ssh -i ~/.ssh/id_ed25519 root@${HOST}');

@@ -3,7 +3,7 @@
 ## Sistema atual (auditado em leitura)
 - **Site**: React/Vite/TS na Vercel (ukemasterpro.com), SPA com rotas /musica/:id, /trilhas, /dicionario, /afinador, /ritmos; SEO via api/musica (bots), sitemap/robots dinâmicos.
 - **Banco em produção**: Supabase na nuvem (connect-src no vercel.json), 257 cifras raspadas com **letra integral**, URLs /musica/scraped-<timestamp>-<random> (ruins p/ SEO).
-- **Banco da VPS** (Supabase auto-hospedado): tabelas existem, **0 linhas** em songs/cron_imports/votes. É o destino novo.
+- **Banco da VPS EletricHost** (Supabase auto-hospedado; Hetzner só rollback desligado): tabelas existem, **0 linhas** em songs/cron_imports/votes. É o destino novo.
 - **Raspadores**: src/lib/scraper.ts (CifraClub catálogo 667 artistas, Ultimate-Guitar js-store, U-FRET, UkuTabs), cron Vercel diário /api/scrape-platforms + cron local/VPS. Gravam letra completa em content/simplified/medium.
 - **Trilhas**: 60 trilhas estáticas em src/data/learningTrails.ts (acordes, gêneros, técnicas, músicas, rotina, teoria), níveis iniciante/intermediário/avançado, progresso só em localStorage + certificado local. Passos de música apontam p/ acervo por título/categoria.
 - **Vídeos**: VideosHub + canal YouTube @ukemasterpro; vídeo "De Tanto Amor" publicado (normal, nunca Shorts).
@@ -20,9 +20,9 @@ Princípio: **o lugar de tocar junto**, não cópia de letra.
 6. **Monetização**: anúncios/afiliados fora do conteúdo de terceiros; foco comunidade (YouTube normal + Código Vivo).
 
 ## Fica / Sai / Nasce
-- **Fica**: marca, domínio, canal YouTube, ideias de trilhas (60), dicionário de acordes, afinador/metronomo/ritmos, VPS+Supabase próprio.
+- **Fica**: marca, domínio, canal YouTube, ideias de trilhas (60), dicionário de acordes, afinador/metronomo/ritmos, VPS EletricHost+Supabase próprio.
 - **Sai**: letra integral, URLs scraped-*, escrita anônima, cron que grava letra, monetização sobre letra.
 - **Nasce**: schema cifra-mapa (slug/source/rights/chords/sections/versions), raspador de catálogo sem letra, página mapa com 3 níveis + vídeo, trilhas ligadas ao catálogo novo com progresso, piloto "De Tanto Amor".
 
 ## Ordem de execução
-1. Schema novo na VPS + RLS fechada. 2. Piloto De Tanto Amor (3 níveis + vídeo). 3. Carga inicial limitada do catálogo (artistas BR prioritários). 4. Front novo (home+busca+página mapa+trilhas) em preview. 5. Aprovação → troca produção, redirects 301 das URLs antigas, cron novo moderado.
+1. Schema novo na VPS EletricHost + RLS fechada. 2. Piloto De Tanto Amor (3 níveis + vídeo). 3. Carga inicial limitada do catálogo (artistas BR prioritários). 4. Front novo (home+busca+página mapa+trilhas) em preview. 5. Aprovação → troca produção, redirects 301 das URLs antigas, cron novo moderado.

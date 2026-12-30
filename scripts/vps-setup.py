@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Configura a VPS do Tailscale (100.72.114.76) via paramiko:
+"""Configura a VPS EletricHost do Tailscale (100.84.9.109) via paramiko:
   1) conecta como root com senha (env VPS_PASSWORD);
   2) instala a chave publica local (~/.ssh/id_ed25519.pub) no authorized_keys;
   3) inspeciona o ambiente (SO, node, recursos).
@@ -11,7 +11,7 @@ import pathlib
 
 import paramiko
 
-HOST = "100.72.114.76"
+HOST = "100.84.9.109"
 USER = "root"
 PASSWORD = os.environ.get("VPS_PASSWORD")
 if not PASSWORD:
@@ -49,4 +49,4 @@ print("crontab:", run("crontab -l 2>/dev/null") or "(vazio)")
 print("dirs :", run("ls -d ~/ukemaster-cron ~/UkeMaster 2>/dev/null || echo '(sem projeto ainda)'"))
 
 client.close()
-print("\n[OK] VPS configurada - use ssh -i ~/.ssh/id_ed25519 root@100.72.114.76")
+print("\n[OK] VPS configurada - use ssh -i ~/.ssh/id_ed25519 root@100.84.9.109")

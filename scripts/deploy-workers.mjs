@@ -10,7 +10,7 @@
  * (as rodadas agendadas passam a usar o bundle novo automaticamente).
  *
  * Máquinas (descoberta em scripts/deploy-vps.py, docs/CHECKLIST_CRON_UKEMATER.md):
- *   vps     → root@100.72.114.76 (Tailscale; SSH por chave; /root/ukemaster-cron)
+ *   vps     → root@$VPS_HOST (EletricHost via Tailscale; SSH por chave; /root/ukemaster-cron)
  *   desktop → iluminatto@desktop (Tailscale; Windows; plink/pscp com senha)
  *   acer    → configurável via ACER_HOST/ACER_USER/ACER_CRON_DIR (opcional)
  *
@@ -62,7 +62,7 @@ const ACER_CRON_DIR = process.env.ACER_CRON_DIR || '';
 const MACHINES = [
   {
     id: 'vps',
-    host: '100.72.114.76',
+    host: process.env.VPS_HOST || '100.84.9.109', // EletricHost (produção); Hetzner é só rollback desligado
     user: 'root',
     os: 'linux',
     cronDir: '/root/ukemaster-cron',
